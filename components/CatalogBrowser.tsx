@@ -4,6 +4,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { SORTS, type SortKey } from "@/lib/types";
 import { CloseIcon, SearchIcon } from "./Icons";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const PRICE_RANGES = [
   { id: "0-500000", label: "Hasta $500.000" },
@@ -49,36 +51,39 @@ export default function CatalogBrowser({ children, total }: { children: React.Re
   const hasFilters = Boolean(params.get("q") || price || inStock || params.get("orden"));
 
   const chip = (active: boolean) =>
-    `press shrink-0 rounded-full border px-3.5 py-1.5 text-sm ${active ? "border-ink bg-ink text-white" : "border-line bg-paper text-ink/75 hover:border-ink/40"}`;
+    `press inline-flex h-10 shrink-0 items-center rounded-full border px-3.5 text-sm ${active ? "border-ink bg-ink text-white" : "border-line bg-paper text-ink/75 hover:border-ink/40"}`;
 
   return (
     <div>
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-3 sm:flex-row sm:items-center">
-        <label className="relative flex-1">
+      <div className="flex items-center gap-2 rounded-2xl border border-line bg-paper p-2 sm:gap-3 sm:p-3">
+        <label className="relative min-w-0 flex-1">
           <span className="sr-only">Buscar en esta sección</span>
           <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
-          <input
+          <Input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar por nombre o referencia"
-            className="w-full rounded-xl border border-transparent bg-cream py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-gold"
+            placeholder="Buscar…"
+            className="h-11 border-transparent bg-cream pl-10 pr-3 shadow-none"
           />
         </label>
-        <label className="flex items-center gap-2 text-sm text-muted">
-          <span className="shrink-0">Ordenar por</span>
-          <select
-            value={sort}
-            onChange={(e) => set({ orden: e.target.value === "relevancia" ? null : e.target.value })}
-            className="rounded-xl border border-line bg-cream px-3 py-2.5 text-sm text-ink outline-none transition focus:border-gold"
-          >
-            {Object.entries(SORTS).map(([k, label]) => (
-              <option key={k} value={k}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex shrink-0 items-center gap-2 text-sm text-muted">
+          <span className="sr-only shrink-0 sm:not-sr-only" aria-hidden>
+            Ordenar por
+          </span>
+          <Select value={sort} onValueChange={(v) => set({ orden: v === "relevancia" ? null : v })}>
+            <SelectTrigger aria-label="Ordenar por" className="h-11! max-w-[9rem] border-line bg-cream px-3 text-ink shadow-none sm:max-w-none">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" align="end" className="rounded-xl">
+              {Object.entries(SORTS).map(([k, label]) => (
+                <SelectItem key={k} value={k} className="rounded-lg py-2">
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <div className="no-scrollbar -mx-5 mt-3 flex items-center gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0">
@@ -96,7 +101,7 @@ export default function CatalogBrowser({ children, total }: { children: React.Re
               setQ("");
               start(() => router.replace(pathname, { scroll: false }));
             }}
-            className="press inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-sm text-muted hover:text-ink"
+            className="press inline-flex h-10 shrink-0 items-center gap-1 rounded-full px-3 text-sm text-muted hover:text-ink"
           >
             <CloseIcon className="size-3.5" /> Limpiar filtros
           </button>
@@ -106,7 +111,11 @@ export default function CatalogBrowser({ children, total }: { children: React.Re
         </span>
       </div>
 
-      <div className={`mt-8 transition-opacity duration-200 ${pending ? "pointer-events-none opacity-50" : ""}`} aria-busy={pending}>
+      <p className="mt-4 text-sm text-muted lg:hidden" aria-hidden>
+        {pending ? "Buscando…" : `${total} ${total === 1 ? "producto" : "productos"}`}
+      </p>
+
+      <div className={`mt-3 transition-opacity lg:mt-8 duration-200 ${pending ? "pointer-events-none opacity-50" : ""}`} aria-busy={pending}>
         {children}
       </div>
     </div>

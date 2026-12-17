@@ -1,8 +1,10 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useStickyBar } from "@/hooks/useStickyBar";
 import { formatCOP } from "@/lib/format";
 import type { Product, QuoteLine } from "@/lib/types";
 import { useCart } from "./CartProvider";
@@ -31,6 +33,7 @@ export function SummarySkeleton() {
 export default function CartView({ suggestions }: { suggestions: Product[] }) {
   const { ready, lines, count, setQty, remove, keyOf, quote, quoting, quoteError, coupon, setCoupon, refreshQuote } = useCart();
   const [code, setCode] = useState("");
+  const { ref: summaryRef, show: showBar } = useStickyBar();
 
   const subtotal = quote?.subtotal ?? 0;
   const discount = quote?.discount ?? 0;
@@ -41,10 +44,10 @@ export default function CartView({ suggestions }: { suggestions: Product[] }) {
   const available = suggestions.filter((p) => !lines.some((l) => l.productId === p.id)).slice(0, 4);
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-14">
-      <div className="flex flex-wrap items-end justify-between gap-6 rounded-3xl bg-sand px-6 py-8 sm:px-10">
+    <div className="mx-auto max-w-7xl px-5 py-6 sm:py-10 lg:px-8 lg:py-14">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-sand px-5 py-6 sm:gap-6 sm:px-10 sm:py-8">
         <div>
-          <h1 className="font-serif text-4xl sm:text-5xl">Tu carrito</h1>
+          <h1 className="font-serif text-[34px] leading-tight sm:text-5xl">Tu carrito</h1>
           <p className="mt-1 text-muted">
             {count} {count === 1 ? "producto" : "productos"}
           </p>
@@ -67,8 +70,8 @@ export default function CartView({ suggestions }: { suggestions: Product[] }) {
           </Link>
         </div>
       ) : (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
-          <div className="space-y-4">
+        <div className="mt-6 grid grid-cols-1 gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-[1.6fr_1fr]">
+          <div className="space-y-3 sm:space-y-4">
             {quoteError && (
               <div className="flex items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger" role="alert">
                 {quoteError}
@@ -96,21 +99,21 @@ export default function CartView({ suggestions }: { suggestions: Product[] }) {
               }
               const low = q.stock > 0 && q.stock <= 3;
               return (
-                <div key={key} className="animate-fade-in flex gap-4 rounded-2xl border border-line bg-paper p-4 transition-shadow hover:shadow-sm sm:gap-5 sm:p-5">
-                  <Link href={`/producto/${l.slug}`} className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-sand sm:size-36">
+                <div key={key} className="animate-fade-in flex gap-3 rounded-2xl border border-line bg-paper p-3 transition-shadow hover:shadow-sm sm:gap-5 sm:p-5">
+                  <Link href={`/producto/${l.slug}`} className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-sand min-[400px]:size-24 sm:size-36">
                     {q.image && <Image src={q.image} alt={q.name} fill sizes="150px" className="object-cover transition duration-500 hover:scale-105" />}
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                       <div className="min-w-0">
-                        <Link href={`/producto/${l.slug}`} className="font-serif text-lg leading-tight transition-colors hover:text-gold sm:text-xl">
+                        <Link href={`/producto/${l.slug}`} className="line-clamp-2 font-serif text-[17px] leading-tight transition-colors hover:text-gold sm:text-xl">
                           {q.name}
                         </Link>
-                        <div className="mt-1 text-sm text-muted">{[l.color, l.size].filter(Boolean).join(" · ")}</div>
-                        <div className="text-xs text-muted">Ref. {q.sku}</div>
+                        <div className="mt-1 truncate text-sm text-muted">{[l.color, l.size].filter(Boolean).join(" · ")}</div>
+                        <div className="truncate text-xs text-muted">Ref. {q.sku}</div>
                       </div>
-                      <div className="text-right">
-                        <div className="font-semibold">{formatCOP(q.line_total)}</div>
+                      <div className="sm:text-right">
+                        <div className="font-semibold tabular-nums">{formatCOP(q.line_total)}</div>
                         {q.quantity > 1 && <div className="text-xs text-muted">{formatCOP(q.unit_price)} c/u</div>}
                       </div>
                     </div>
@@ -124,10 +127,10 @@ export default function CartView({ suggestions }: { suggestions: Product[] }) {
                         {low ? `Quedan ${q.stock}` : "Disponible"}
                       </span>
                     )}
-                    <div className="mt-auto flex items-center gap-4 pt-3">
+                    <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3">
                       <div className="flex items-center rounded-full border border-line">
                         <button
-                          className="press grid size-9 place-items-center rounded-full disabled:opacity-30"
+                          className="press grid size-10 place-items-center rounded-full disabled:opacity-30"
                           disabled={l.qty <= 1}
                           onClick={() => setQty(key, l.qty - 1)}
                           aria-label="Restar una unidad"
@@ -136,7 +139,7 @@ export default function CartView({ suggestions }: { suggestions: Product[] }) {
                         </button>
                         <span className="w-6 text-center text-sm tabular-nums" aria-live="polite">{l.qty}</span>
                         <button
-                          className="press grid size-9 place-items-center rounded-full disabled:opacity-30"
+                          className="press grid size-10 place-items-center rounded-full disabled:opacity-30"
                           disabled={l.qty >= q.stock}
                           onClick={() => setQty(key, Math.min(q.stock, l.qty + 1))}
                           aria-label="Sumar una unidad"
@@ -149,7 +152,7 @@ export default function CartView({ suggestions }: { suggestions: Product[] }) {
                           Ajustar a {q.stock}
                         </button>
                       )}
-                      <button onClick={() => remove(key)} className="text-sm text-muted underline-offset-4 transition-colors hover:text-ink hover:underline">
+                      <button onClick={() => remove(key)} className="py-2 text-sm text-muted underline-offset-4 transition-colors hover:text-ink hover:underline">
                         Eliminar
                       </button>
                     </div>
@@ -157,12 +160,12 @@ export default function CartView({ suggestions }: { suggestions: Product[] }) {
                 </div>
               );
             })}
-            <Link href="/tienda" className="inline-flex items-center gap-2 pt-2 text-sm font-medium transition-colors hover:text-gold">
+            <Link href="/tienda" className="inline-flex items-center gap-2 py-2 text-sm font-medium transition-colors hover:text-gold">
               ← Seguir comprando
             </Link>
           </div>
 
-          <aside className="h-fit rounded-3xl border border-line bg-blush p-6 lg:sticky lg:top-28">
+          <aside ref={summaryRef} className="h-fit rounded-3xl border border-line bg-blush p-5 sm:p-6 lg:sticky lg:top-28">
             <h2 className="font-serif text-2xl">Resumen del pedido</h2>
             <div className={`mt-5 border-t border-line pt-5 transition-opacity ${quoting ? "opacity-60" : ""}`}>
               {!quote ? (
@@ -215,16 +218,16 @@ export default function CartView({ suggestions }: { suggestions: Product[] }) {
               >
                 <div className="flex gap-2">
                   <label className="sr-only" htmlFor="coupon">Cupón de descuento</label>
-                  <input
+                  <Input
                     id="coupon"
                     value={code}
                     onChange={(e) => setCode(e.target.value.toUpperCase())}
                     placeholder="Cupón de descuento"
                     maxLength={32}
                     aria-invalid={Boolean(coupon && quote?.coupon_error)}
-                    className="min-w-0 flex-1 rounded-full border border-line bg-paper px-4 py-2.5 text-sm uppercase outline-none transition focus:border-gold aria-[invalid=true]:border-danger"
+                    className="h-11 min-w-0 flex-1 rounded-full border-line px-4 uppercase shadow-none placeholder:normal-case"
                   />
-                  <button disabled={!code.trim() || quoting} className="press rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-gold disabled:opacity-50">
+                  <button disabled={!code.trim() || quoting} className="press h-11 shrink-0 rounded-full bg-ink px-5 text-sm font-medium text-white hover:bg-gold disabled:opacity-50">
                     Aplicar
                   </button>
                 </div>
@@ -261,12 +264,34 @@ export default function CartView({ suggestions }: { suggestions: Product[] }) {
         </div>
       )}
 
+      {/* Total y botón para continuar, fijos abajo en móvil/tablet mientras el resumen no se ve */}
+      {lines.length > 0 && (
+        <div
+          className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-20px_rgba(0,0,0,.35)] backdrop-blur transition-transform duration-300 lg:hidden ${showBar ? "translate-y-0" : "pointer-events-none translate-y-full"}`}
+          aria-hidden={!showBar}
+        >
+          <div className="mx-auto flex max-w-3xl items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs text-muted">Total · {count} {count === 1 ? "producto" : "productos"}</div>
+              <div className="text-lg font-semibold tabular-nums">{quote ? formatCOP(subtotal - discount) : "—"}</div>
+            </div>
+            {blocked ? (
+              <span className="rounded-full bg-line px-5 py-3 text-sm font-medium text-muted">{issues.length ? "Revisa el carrito" : "Calculando…"}</span>
+            ) : (
+              <Link href="/checkout" tabIndex={showBar ? 0 : -1} className="press inline-flex h-12 items-center rounded-full bg-gold px-6 text-sm font-medium text-white hover:bg-gold-dark">
+                Continuar
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
       {available.length > 0 && (
         <section className="mt-16">
           <h2 className="font-serif text-3xl">
             Complementa tu <span className="font-brand text-gold">pedido</span>
           </h2>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {available.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

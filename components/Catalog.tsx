@@ -39,7 +39,7 @@ async function Results({ searchParams, category }: { searchParams: SP; category?
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
           {list.map((p, i) => (
             <div key={p.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
               <ProductCard product={p} priority={i < 4} />
@@ -55,25 +55,25 @@ export default async function Catalog({ active, searchParams }: { active?: Categ
   const categories = await getCategories();
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-16">
+    <div className="mx-auto max-w-7xl px-5 py-8 sm:py-12 lg:px-8 lg:py-16">
       <nav className="text-xs text-muted" aria-label="Ruta">
-        <Link href="/" className="hover:text-gold">Inicio</Link> <span className="mx-1.5">/</span>
-        <Link href="/tienda" className="hover:text-gold">Tienda</Link>
+        <Link href="/" className="inline-block py-2 hover:text-gold">Inicio</Link> <span className="mx-1.5">/</span>
+        <Link href="/tienda" className="inline-block py-2 hover:text-gold">Tienda</Link>
         {active && (
           <>
             <span className="mx-1.5">/</span> <span className="text-ink">{active.name}</span>
           </>
         )}
       </nav>
-      <div className="mt-4">
-        <h1 className="font-serif text-4xl sm:text-5xl">{active ? active.name : "Toda la tienda"}</h1>
+      <div className="mt-2 sm:mt-4">
+        <h1 className="font-serif text-[34px] leading-tight sm:text-5xl">{active ? active.name : "Toda la tienda"}</h1>
         <p className="mt-2 text-muted">{active ? active.description : "Muebles y decoración para cada espacio de tu casa"}</p>
       </div>
 
-      <div className="no-scrollbar -mx-5 mt-8 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0">
+      <div className="no-scrollbar -mx-5 mt-6 flex snap-x gap-2 overflow-x-auto px-5 sm:mt-8 lg:mx-0 lg:flex-wrap lg:px-0">
         <Link
           href="/tienda"
-          className={`press shrink-0 rounded-full border px-4 py-1.5 text-sm ${!active ? "border-ink bg-ink text-white" : "border-line bg-paper text-ink/75 hover:border-ink/40"}`}
+          className={`press inline-flex h-10 shrink-0 items-center gap-1 rounded-full border px-4 text-sm ${!active ? "border-ink bg-ink text-white" : "border-line bg-paper text-ink/75 hover:border-ink/40"}`}
         >
           Todos
         </Link>
@@ -81,7 +81,7 @@ export default async function Catalog({ active, searchParams }: { active?: Categ
           <Link
             key={c.slug}
             href={`/tienda/${c.slug}`}
-            className={`press shrink-0 rounded-full border px-4 py-1.5 text-sm ${active?.slug === c.slug ? "border-ink bg-ink text-white" : "border-line bg-paper text-ink/75 hover:border-ink/40"}`}
+            className={`press inline-flex h-10 shrink-0 items-center gap-1 rounded-full border px-4 text-sm ${active?.slug === c.slug ? "border-ink bg-ink text-white" : "border-line bg-paper text-ink/75 hover:border-ink/40"}`}
           >
             {c.name} <span className="opacity-60">{c.productCount}</span>
           </Link>

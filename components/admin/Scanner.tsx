@@ -17,6 +17,8 @@ import { MOVEMENT_TYPE, formatCOP, formatTime } from "@/lib/format";
 import type { MovementType } from "@/lib/database.types";
 import { useKeyboardWedge } from "@/hooks/useKeyboardWedge";
 import { Panel, Spinner, StatusBadge } from "./ui";
+import { Choice } from "./Choice";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 type Mode = "consultar" | "entrada" | "salida" | "asignar";
 type CamState = "idle" | "starting" | "active" | "denied" | "unsupported" | "insecure" | "error";
@@ -275,23 +277,23 @@ export default function Scanner({ canAdjustIn, canAssign }: { canAdjustIn: boole
     <div className="grid gap-6 xl:grid-cols-[1.25fr_1fr]">
       <div className="space-y-6">
         <Panel>
-          <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-sand p-1.5 sm:grid-cols-4" role="radiogroup" aria-label="Modo del escáner">
+          <ToggleGroup
+            type="single"
+            value={mode}
+            onValueChange={(v) => {
+              if (!v) return;
+              setMode(v as typeof mode);
+              inputRef.current?.focus();
+            }}
+            aria-label="Modo del escáner"
+            className="grid w-full grid-cols-2 gap-1.5 rounded-2xl bg-sand p-1.5 sm:grid-cols-4"
+          >
             {allowedModes.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                role="radio"
-                aria-checked={mode === m.id}
-                onClick={() => {
-                  setMode(m.id);
-                  inputRef.current?.focus();
-                }}
-                className={`press rounded-xl px-2 py-2.5 text-sm font-medium ${mode === m.id ? "bg-ink text-white shadow" : "text-ink/70 hover:text-ink"}`}
-              >
+              <ToggleGroupItem key={m.id} value={m.id} className="flex-1 rounded-xl border-0 py-2.5 text-sm font-medium text-ink/70 shadow-none hover:bg-paper/60 hover:text-ink data-[state=on]:bg-ink data-[state=on]:text-white data-[state=on]:shadow">
                 {m.label}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
           <p className="mt-2 text-center text-xs text-muted">{MODES.find((m) => m.id === mode)?.hint}</p>
 
           {(mode === "entrada" || mode === "salida") && (
@@ -376,23 +378,20 @@ export default function Scanner({ canAdjustIn, canAssign }: { canAdjustIn: boole
                 <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
                   <span className="rounded-full bg-ink/70 px-3 py-1 text-xs text-white">Centra el código en el recuadro</span>
                   {devices.length > 1 && (
-                    <select
+                    <Choice
+                      size="sm"
+                      label="Cámara"
                       value={deviceId}
-                      onChange={(e) => {
-                        setDeviceId(e.target.value);
-                        startCamera(e.target.value || undefined);
+                      onChange={(val) => {
+                        setDeviceId(val);
+                        startCamera(val || undefined);
                       }}
-                      aria-label="Cámara"
-                      className="max-w-44 rounded-full bg-paper/95 px-3 py-1 text-xs outline-none"
-                    >
-                      <option value="">Cámara trasera</option>
-                      {devices.map((d, i) => (
-                        <option key={d.deviceId} value={d.deviceId}>{d.label || `Cámara ${i + 1}`}</option>
-                      ))}
-                    </select>
+                      className="max-w-44 rounded-full border-0 bg-paper/95 text-xs"
+                      options={[{ value: "", label: "Cámara trasera" }, ...devices.map((d, i) => ({ value: d.deviceId, label: d.label || `Cámara ${i + 1}` }))]}
+                    />
                   )}
                 </div>
-                <button onClick={stopCamera} className="press absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-paper/90" aria-label="Cerrar cámara"><X className="size-4" /></button>
+                <Button onClick={stopCamera} variant="secondary" size="icon" className="absolute right-3 top-3 bg-paper/90 hover:bg-paper" aria-label="Cerrar cámara"><X /></Button>
               </>
             )}
           </div>
@@ -421,8 +420,8 @@ export default function Scanner({ canAdjustIn, canAssign }: { canAdjustIn: boole
                     <div className={`font-serif text-4xl tabular-nums ${product.stock === 0 ? "text-danger" : low ? "text-gold-dark" : ""}`}>{product.stock}</div>
                   </div>
                   <div className="flex items-center rounded-full border border-line">
-                    <button className="press grid size-10 place-items-center rounded-full disabled:opacity-30" onClick={() => quickAdjust(-1)} disabled={busy || product.stock === 0} aria-label="Restar una unidad"><Minus className="size-4" /></button>
-                    {canAdjustIn && <button className="press grid size-10 place-items-center rounded-full disabled:opacity-30" onClick={() => quickAdjust(1)} disabled={busy} aria-label="Sumar una unidad"><Plus className="size-4" /></button>}
+                    <Button variant="ghost" size="icon-lg" onClick={() => quickAdjust(-1)} disabled={busy || product.stock === 0} aria-label="Restar una unidad"><Minus className="size-4" /></Button>
+                    {canAdjustIn && <Button variant="ghost" size="icon-lg" onClick={() => quickAdjust(1)} disabled={busy} aria-label="Sumar una unidad"><Plus className="size-4" /></Button>}
                   </div>
                   {low && <StatusBadge tone={product.stock === 0 ? "danger" : "warn"}>{product.stock === 0 ? "Agotado" : "Stock bajo"}</StatusBadge>}
                 </div>
@@ -441,11 +440,11 @@ export default function Scanner({ canAdjustIn, canAssign }: { canAdjustIn: boole
                   <ul className="mt-2 max-h-56 space-y-1 overflow-y-auto">
                     {assignHits.map((h) => (
                       <li key={h.id}>
-                        <button type="button" disabled={busy} onClick={() => assign(h.id, h.name)} className="press flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-sm hover:bg-blush">
+                        <Button type="button" variant="ghost" disabled={busy} onClick={() => assign(h.id, h.name)} className="h-auto w-full justify-start gap-3 rounded-xl px-2 py-2 text-left font-normal hover:bg-sand">
                           <Link2 className="size-4 text-gold" />
                           <span className="min-w-0 flex-1 truncate">{h.name}</span>
                           <span className="text-xs text-muted">{h.sku}</span>
-                        </button>
+                        </Button>
                       </li>
                     ))}
                   </ul>

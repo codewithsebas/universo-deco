@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { adjustStock } from "@/lib/actions/inventory";
 import { Spinner } from "./ui";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const TYPES = [
   { id: "entrada", label: "Entrada", hint: "Suma unidades (compra, devolución de proveedor…)" },
@@ -51,13 +52,13 @@ export default function StockAdjust({ product }: { product: { id: string; name: 
             });
           }}
         >
-          <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-sand p-1.5" role="radiogroup">
+          <ToggleGroup type="single" value={type} onValueChange={(v) => v && setType(v as typeof type)} aria-label="Tipo de movimiento" className="grid w-full grid-cols-3 gap-1.5 rounded-2xl bg-sand p-1.5">
             {TYPES.map((t) => (
-              <button key={t.id} type="button" role="radio" aria-checked={type === t.id} onClick={() => setType(t.id)} className={`press rounded-xl py-2 text-sm font-medium ${type === t.id ? "bg-ink text-white shadow" : "text-ink/70 hover:text-ink"}`}>
+              <ToggleGroupItem key={t.id} value={t.id} className="flex-1 rounded-xl border-0 py-2 text-sm font-medium text-ink/70 shadow-none hover:bg-paper/60 hover:text-ink data-[state=on]:bg-ink data-[state=on]:text-white data-[state=on]:shadow">
                 {t.label}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
           <p className="text-xs text-muted">{TYPES.find((t) => t.id === type)?.hint}</p>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">

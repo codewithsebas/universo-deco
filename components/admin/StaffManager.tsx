@@ -16,6 +16,7 @@ import { MODULES, ROLE_DESCRIPTION, ROLE_MODULES } from "@/lib/permissions";
 import type { StaffRole, StaffRow } from "@/lib/database.types";
 import { ConfirmAction } from "./ConfirmAction";
 import { FieldError, Spinner, StatusBadge } from "./ui";
+import { Choice } from "./Choice";
 
 type Form = { mode: "new" | "edit"; user_id?: string; full_name: string; email: string; role: StaffRole; is_active: boolean; password: string };
 const ROLES: StaffRole[] = ["owner", "admin", "ventas", "bodega"];
@@ -142,9 +143,7 @@ export default function StaffManager({ staff, me, myRole }: { staff: StaffRow[];
               )}
               <div className="space-y-1.5">
                 <Label htmlFor="st-role">Rol</Label>
-                <select id="st-role" value={form.role} disabled={form.user_id === me} onChange={(e) => setForm({ ...form, role: e.target.value as StaffRole })} className="h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm outline-none focus:border-gold">
-                  {assignable.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
-                </select>
+                <Choice<StaffRole> id="st-role" value={form.role} disabled={form.user_id === me} onChange={(role) => setForm({ ...form, role })} options={assignable.map((r) => ({ value: r, label: ROLE_LABEL[r] }))} />
                 <p className="text-xs text-muted">{ROLE_DESCRIPTION[form.role]}</p>
               </div>
               <div className="space-y-1.5">

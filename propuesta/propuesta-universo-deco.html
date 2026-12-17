@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Propuesta · Tienda online Universo Deco</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
+  @font-face { font-family: "Lora"; font-style: normal; font-weight: 400 700; src: url(fonts/lora.woff2) format("woff2"); }
+  @font-face { font-family: "Lora"; font-style: italic; font-weight: 400 700; src: url(fonts/lora-italic.woff2) format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 300 700; src: url(fonts/inter.woff2) format("woff2"); }
+
   @page { size: A4; margin: 0; }
   :root {
     --cream: #f7f2ea;
@@ -33,42 +35,45 @@
     position: relative;
     overflow: hidden;
     page-break-after: always;
-    padding: 22mm 20mm 20mm;
-    margin: 0 auto;
+    break-after: page;
+    padding: 22mm 20mm 24mm;
+    margin: 0 auto 8mm;
   }
-  .page:last-child { page-break-after: auto; }
-  h1, h2, h3, .serif { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; }
-  h2 { font-size: 30pt; line-height: 1.05; margin-bottom: 4mm; }
-  h3 { font-size: 15pt; margin-bottom: 2mm; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  @media print { .page { margin: 0; } }
+
+  h1, h2, h3, .serif { font-family: "Lora", Georgia, serif; }
+  h1, h2 { font-style: italic; font-weight: 700; }
+  h2 { font-size: 27pt; line-height: 1.12; margin-bottom: 4mm; }
+  h3 { font-size: 13.5pt; font-weight: 600; margin-bottom: 2mm; }
   .eyebrow {
     font-size: 7.5pt; letter-spacing: .22em; text-transform: uppercase;
     color: var(--gold); font-weight: 600; margin-bottom: 3mm;
   }
-  .lead { font-size: 11.5pt; color: var(--muted); max-width: 150mm; }
+  .lead { font-size: 11pt; color: var(--muted); max-width: 155mm; }
   .rule { height: 1px; background: var(--line); margin: 7mm 0; }
   .foot {
     position: absolute; left: 20mm; right: 20mm; bottom: 11mm;
     display: flex; justify-content: space-between;
     font-size: 7.5pt; color: var(--muted); letter-spacing: .08em;
     border-top: 1px solid var(--line); padding-top: 3mm;
+    background: var(--white);
   }
+
+  /* Marca: igual al logotipo (serif cursiva en negrilla) */
+  .brand { font-family: "Lora", Georgia, serif; font-style: italic; font-weight: 700; font-size: 17pt; letter-spacing: 0; line-height: 1; }
+  .brand span { color: var(--gold); }
 
   /* ---------- Portada ---------- */
   .cover { background: var(--cream); padding: 0; }
-  .cover .frame {
-    position: absolute; inset: 12mm;
-    border: 1px solid var(--gold-soft);
-  }
+  .cover .frame { position: absolute; inset: 12mm; border: 1px solid var(--gold-soft); }
   .cover .inner {
     position: absolute; inset: 12mm; padding: 26mm 18mm;
     display: flex; flex-direction: column;
   }
-  .brand { font-family: "Cormorant Garamond", serif; font-size: 13pt; letter-spacing: .38em; }
-  .brand b { font-weight: 600; }
-  .brand span { color: var(--gold); }
-  .cover h1 { font-size: 54pt; line-height: .98; margin-top: 52mm; }
-  .cover h1 em { color: var(--gold); font-style: italic; }
-  .cover .sub { margin-top: 8mm; font-size: 12pt; color: var(--muted); max-width: 120mm; }
+  .cover h1 { font-size: 50pt; line-height: 1.04; margin-top: 50mm; }
+  .cover h1 em { color: var(--gold); }
+  .cover .sub { margin-top: 8mm; font-size: 12pt; color: var(--muted); max-width: 122mm; }
   .cover .meta {
     margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm;
     border-top: 1px solid var(--gold-soft); padding-top: 6mm;
@@ -84,121 +89,146 @@
     background: linear-gradient(180deg, var(--sand), #e4d6bf);
   }
 
-  /* ---------- Diagnóstico ---------- */
+  /* ---------- Bloques comunes ---------- */
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
   .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
-  .card {
-    background: var(--cream); border: 1px solid var(--line); border-radius: 3mm;
-    padding: 6mm;
-  }
-  .card p { color: var(--muted); font-size: 9.5pt; }
-  .stat .num { font-family: "Cormorant Garamond", serif; font-size: 30pt; color: var(--gold); line-height: 1; }
-  .stat .lbl { font-size: 8.5pt; color: var(--muted); margin-top: 1.5mm; }
+  .card { background: var(--cream); border: 1px solid var(--line); border-radius: 3mm; padding: 6mm; }
+  .card p { color: var(--muted); font-size: 9pt; line-height: 1.5; }
+  .pillar .k { font-family: "Lora", serif; font-style: italic; font-weight: 700; font-size: 15pt; color: var(--gold); line-height: 1.15; margin-bottom: 2mm; }
   .chips { display: flex; flex-wrap: wrap; gap: 2mm; margin-top: 3mm; }
-  .chip {
-    font-size: 8.5pt; padding: 1.2mm 3.2mm; border-radius: 10mm;
-    border: 1px solid var(--gold-soft); color: var(--ink); background: var(--white);
-  }
+  .chip { font-size: 8.5pt; padding: 1.2mm 3.2mm; border-radius: 10mm; border: 1px solid var(--gold-soft); background: var(--white); }
   ul.check { list-style: none; }
-  ul.check li { padding-left: 6mm; position: relative; margin-bottom: 2mm; font-size: 9.8pt; }
+  ul.check li { padding-left: 6mm; position: relative; margin-bottom: 2mm; font-size: 9.6pt; }
   ul.check li::before {
     content: ""; position: absolute; left: 0; top: 2mm; width: 2.6mm; height: 1.4mm;
     border-left: 1.5px solid var(--gold); border-bottom: 1.5px solid var(--gold);
     transform: rotate(-45deg);
   }
   .quote {
-    font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 17pt;
-    line-height: 1.3; color: var(--ink); border-left: 2px solid var(--gold); padding-left: 6mm;
+    font-family: "Lora", serif; font-style: italic; font-size: 14.5pt;
+    line-height: 1.4; border-left: 2px solid var(--gold); padding-left: 6mm;
   }
+  .small { font-size: 8.6pt; color: var(--muted); }
 
-  /* ---------- Mockup ---------- */
-  .browser {
-    border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; background: var(--white);
-    box-shadow: 0 6mm 14mm -8mm rgba(60,45,20,.25);
-  }
+  /* ---------- Boceto de la tienda ---------- */
+  .browser { border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; background: var(--white); box-shadow: 0 6mm 14mm -8mm rgba(60,45,20,.25); }
   .browser .bar { height: 7mm; background: var(--sand); display: flex; align-items: center; gap: 1.6mm; padding: 0 3mm; }
   .browser .bar i { width: 2.2mm; height: 2.2mm; border-radius: 50%; background: var(--line); display: block; }
   .browser .bar .url { margin-left: 4mm; font-size: 7pt; color: var(--muted); background: var(--white); padding: .6mm 4mm; border-radius: 2mm; }
-  .site-nav { display: flex; justify-content: space-between; align-items: center; padding: 3.5mm 6mm; border-bottom: 1px solid var(--sand); }
-  .site-nav .brand { font-size: 9pt; letter-spacing: .3em; }
+  .site-nav { display: flex; justify-content: space-between; align-items: center; padding: 3mm 6mm; border-bottom: 1px solid var(--sand); }
+  .site-nav .brand { font-size: 11pt; }
   .site-nav .links { display: flex; gap: 4mm; font-size: 7pt; color: var(--muted); }
-  .hero { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 44mm; }
-  .hero .txt { padding: 8mm 6mm; display: flex; flex-direction: column; justify-content: center; }
-  .hero .txt .serif { font-size: 19pt; line-height: 1.05; }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 38mm; }
+  .hero .txt { padding: 6mm; display: flex; flex-direction: column; justify-content: center; }
+  .hero .txt .serif { font-size: 16pt; font-style: italic; font-weight: 700; line-height: 1.1; }
   .hero .txt .btn { margin-top: 4mm; align-self: flex-start; font-size: 7pt; background: var(--ink); color: var(--white); padding: 1.8mm 4.5mm; letter-spacing: .12em; text-transform: uppercase; }
-  .hero .img { background:
-      radial-gradient(circle at 70% 30%, rgba(255,255,255,.7) 0 6mm, transparent 6.2mm),
-      linear-gradient(160deg, #e9dcc6, #cdb48a); position: relative; }
-  .hero .img::after { content: ""; position: absolute; left: 10mm; right: 10mm; bottom: 8mm; height: 12mm; background: #f4ede1; border-radius: 3mm 3mm 1mm 1mm; box-shadow: 0 -5mm 0 -1mm #efe5d4; }
-  .grid-prod { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; padding: 5mm 6mm 6mm; }
-  .prod .ph { height: 20mm; border-radius: 1.5mm; background: linear-gradient(160deg, var(--sand), #dcc9a8); }
+  .hero .img { background: radial-gradient(circle at 70% 30%, rgba(255,255,255,.7) 0 6mm, transparent 6.2mm), linear-gradient(160deg, #e9dcc6, #cdb48a); position: relative; }
+  .hero .img::after { content: ""; position: absolute; left: 10mm; right: 10mm; bottom: 7mm; height: 11mm; background: #f4ede1; border-radius: 3mm 3mm 1mm 1mm; box-shadow: 0 -5mm 0 -1mm #efe5d4; }
+  .grid-prod { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; padding: 4mm 6mm 5mm; }
+  .prod .ph { height: 17mm; border-radius: 1.5mm; background: linear-gradient(160deg, var(--sand), #dcc9a8); }
   .prod:nth-child(2) .ph { background: linear-gradient(160deg, #ede6dc, #c9b9a0); }
   .prod:nth-child(3) .ph { background: linear-gradient(160deg, #e7e2d8, #b9a27a); }
   .prod:nth-child(4) .ph { background: linear-gradient(160deg, #f1e8da, #d7bf91); }
   .prod .n { font-size: 6.8pt; margin-top: 1.5mm; }
   .prod .p { font-size: 6.8pt; color: var(--gold); font-weight: 600; }
 
-  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 8mm; margin-top: 8mm; }
-  .feat { display: grid; grid-template-columns: 9mm 1fr; gap: 3mm; align-items: start; }
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm 8mm; margin-top: 6mm; }
+  .feat { display: grid; grid-template-columns: 8mm 1fr; gap: 3mm; align-items: start; }
   .feat .ic {
-    width: 9mm; height: 9mm; border-radius: 50%; border: 1px solid var(--gold-soft);
+    width: 8mm; height: 8mm; border-radius: 50%; border: 1px solid var(--gold-soft);
     display: flex; align-items: center; justify-content: center;
-    font-family: "Cormorant Garamond", serif; color: var(--gold); font-size: 11pt;
+    font-family: "Lora", serif; font-style: italic; font-weight: 700; color: var(--gold); font-size: 9.5pt;
   }
-  .feat b { display: block; font-size: 9.8pt; font-weight: 600; }
-  .feat span { font-size: 8.8pt; color: var(--muted); line-height: 1.45; display: block; }
+  .feat.new .ic { background: var(--gold); color: var(--white); border-color: var(--gold); }
+  .feat b { display: block; font-size: 9.4pt; font-weight: 600; }
+  .feat span { font-size: 8.5pt; color: var(--muted); line-height: 1.42; display: block; }
+
+  /* ---------- Código de barras ---------- */
+  .barcode-band {
+    display: grid; grid-template-columns: 46mm 1fr; gap: 7mm; align-items: center;
+    background: var(--ink); color: var(--cream); border-radius: 3mm; padding: 6mm 7mm;
+  }
+  .barcode-band .bc { background: var(--white); border-radius: 2mm; padding: 4mm 4mm 2.5mm; text-align: center; }
+  .barcode-band .bars {
+    height: 16mm;
+    background: repeating-linear-gradient(90deg,
+      var(--ink) 0 .5mm, transparent .5mm 1mm, var(--ink) 1mm 1.3mm, transparent 1.3mm 1.9mm,
+      var(--ink) 1.9mm 2.7mm, transparent 2.7mm 3.1mm, var(--ink) 3.1mm 3.4mm, transparent 3.4mm 4.2mm);
+  }
+  .barcode-band .code { font-size: 7pt; letter-spacing: .25em; color: var(--ink); margin-top: 1.5mm; font-variant-numeric: tabular-nums; }
+  .barcode-band h3 { color: var(--white); font-style: italic; font-weight: 700; font-size: 15pt; margin-bottom: 1.5mm; }
+  .barcode-band p { font-size: 9pt; color: #d8cdbb; line-height: 1.5; }
+  .barcode-band .tag { display: inline-block; font-size: 6.8pt; letter-spacing: .18em; text-transform: uppercase; background: var(--gold); color: var(--white); padding: .8mm 2.5mm; font-weight: 600; margin-bottom: 2mm; }
+  .bc-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-top: 5mm; }
+  .bc-steps .card { padding: 4.5mm 5mm; }
+  .bc-steps .n { font-family: "Lora", serif; font-style: italic; font-weight: 700; color: var(--gold); font-size: 16pt; line-height: 1; }
+  .bc-steps b { display: block; font-size: 9.4pt; margin: 1.5mm 0 1mm; }
 
   /* ---------- Planes ---------- */
   .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-top: 6mm; }
-  .plan { border: 1px solid var(--line); border-radius: 3mm; padding: 7mm 6mm; position: relative; background: var(--white); }
+  .plan { border: 1px solid var(--line); border-radius: 3mm; padding: 6.5mm 6mm; position: relative; background: var(--white); }
   .plan.pro { background: var(--ink); color: var(--cream); border-color: var(--ink); }
-  .plan .tag {
-    position: absolute; top: -3mm; right: 6mm; background: var(--gold); color: var(--white);
-    font-size: 6.8pt; letter-spacing: .18em; text-transform: uppercase; padding: 1mm 3mm; font-weight: 600;
-  }
-  .plan h3 { font-size: 19pt; margin-bottom: 1mm; }
+  .plan .tag { position: absolute; top: -3mm; right: 6mm; background: var(--gold); color: var(--white); font-size: 6.8pt; letter-spacing: .18em; text-transform: uppercase; padding: 1mm 3mm; font-weight: 600; }
+  .plan h3 { font-size: 18pt; font-style: italic; font-weight: 700; margin-bottom: 1mm; }
   .plan .desc { font-size: 8.8pt; color: var(--muted); min-height: 10mm; }
   .plan.pro .desc { color: #cfc4b3; }
-  .plan .price { font-family: "Cormorant Garamond", serif; font-size: 30pt; line-height: 1; margin: 4mm 0 1mm; }
+  .plan .price { font-family: "Lora", serif; font-weight: 600; font-size: 24pt; line-height: 1; margin: 4mm 0 1mm; font-variant-numeric: lining-nums; }
   .plan.pro .price { color: var(--gold-soft); }
-  .plan .price small { font-family: "Inter", sans-serif; font-size: 8pt; letter-spacing: .1em; }
+  .plan .price small { font-family: "Inter", sans-serif; font-size: 8pt; font-weight: 500; letter-spacing: .1em; }
   .plan .note { font-size: 7.8pt; color: var(--muted); margin-bottom: 4mm; }
   .plan.pro .note { color: #bfb3a1; }
-  .plan ul.check li { font-size: 8.8pt; margin-bottom: 1.5mm; }
+  .plan ul.check li { font-size: 8.6pt; margin-bottom: 1.4mm; }
+  .plan ul.check li.hl { font-weight: 600; }
   .plan.pro ul.check li::before { border-color: var(--gold-soft); }
-  .plan .plus { font-size: 8pt; text-transform: uppercase; letter-spacing: .15em; color: var(--gold-soft); margin: 1mm 0 2mm; font-weight: 600; }
+  .plan .plus { font-size: 7.8pt; text-transform: uppercase; letter-spacing: .15em; color: var(--gold-soft); margin: 1mm 0 2mm; font-weight: 600; }
 
-  table.costs { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 3mm; }
-  table.costs th { text-align: right; font-size: 7.5pt; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-weight: 600; padding: 2.5mm 3mm; border-bottom: 1px solid var(--ink); }
-  table.costs th:first-child { text-align: left; }
-  table.costs td { padding: 2.6mm 3mm; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
-  table.costs td:first-child { text-align: left; }
-  table.costs td small { display: block; color: var(--muted); font-size: 7.8pt; }
-  table.costs tr.total td { border-bottom: none; border-top: 1px solid var(--ink); font-weight: 600; font-size: 10.5pt; padding-top: 3.5mm; }
-  table.costs tr.total td:not(:first-child) { color: var(--gold); font-family: "Cormorant Garamond", serif; font-size: 15pt; }
+  /* ---------- Tabla de costos ---------- */
+  .costs { margin-top: 4mm; border-top: 1px solid var(--ink); }
+  .costs .row {
+    display: grid; grid-template-columns: 1fr 34mm 34mm; align-items: center;
+    column-gap: 4mm; padding: 2.6mm 3mm; border-bottom: 1px solid var(--line);
+    break-inside: avoid;
+  }
+  .costs .row.head { border-bottom: 1px solid var(--ink); padding: 2.4mm 3mm; }
+  .costs .row.head > div, .costs .row.head > div:not(:first-child) { font-size: 7.5pt; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .costs .row > div:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; font-size: 10pt; }
+  .costs .concept b { display: block; font-weight: 500; font-size: 10pt; line-height: 1.3; }
+  .costs .concept small { display: block; color: var(--muted); font-size: 7.8pt; line-height: 1.3; margin-top: .6mm; }
+  .costs .row.total { border-bottom: none; background: var(--cream); border-radius: 0 0 2mm 2mm; padding: 4mm 3mm; }
+  .costs .row.total .concept b { font-weight: 600; }
+  .costs .row.total > div:not(:first-child) { font-family: "Lora", serif; font-weight: 700; font-size: 14pt; color: var(--gold); font-variant-numeric: lining-nums tabular-nums; }
 
   /* ---------- Cronograma ---------- */
   .timeline { margin-top: 5mm; }
-  .tl-row { display: grid; grid-template-columns: 52mm 1fr; align-items: center; gap: 4mm; margin-bottom: 2.4mm; }
+  .tl-head, .tl-row { display: grid; grid-template-columns: 52mm 1fr; gap: 4mm; }
+  .tl-head { margin-bottom: 2mm; }
+  .tl-row { align-items: center; margin-bottom: 1.8mm; }
   .tl-row .lbl b { display: block; font-size: 9.5pt; font-weight: 600; }
   .tl-row .lbl span { font-size: 8pt; color: var(--muted); }
   .tl-track { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1mm; height: 6mm; }
   .tl-track div { background: var(--sand); border-radius: 1mm; }
   .tl-track div.on { background: var(--gold-soft); }
-  .tl-head { display: grid; grid-template-columns: 52mm 1fr; gap: 4mm; margin-bottom: 2mm; }
   .tl-head .weeks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1mm; font-size: 7pt; color: var(--muted); text-align: center; letter-spacing: .1em; text-transform: uppercase; }
 
   .pay { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-top: 4mm; }
-  .pay .card { text-align: left; }
-  .pay .pct { font-family: "Cormorant Garamond", serif; font-size: 26pt; color: var(--gold); line-height: 1; }
+  .pay .card { padding: 4mm 5mm; }
+  .pay .pct { font-family: "Lora", serif; font-style: italic; font-weight: 700; font-size: 22pt; color: var(--gold); line-height: 1; }
   .pay b { display: block; font-size: 9.5pt; margin-top: 1.5mm; }
+  .pay .amt { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 1.4mm; margin-top: 1.6mm; font-size: 8.2pt; color: var(--muted); }
+  .pay .amt:first-of-type { margin-top: 2.5mm; }
+  .pay .amt strong { color: var(--ink); font-weight: 600; font-size: 9.6pt; font-variant-numeric: tabular-nums; }
 
-  .small { font-size: 8.6pt; color: var(--muted); }
+  .closing-band {
+    margin-top: 6mm;
+    background: var(--cream); border: 1px solid var(--line); border-radius: 3mm;
+    padding: 4mm 6mm; font-family: "Lora", Georgia, serif; font-style: italic; font-weight: 700;
+    font-size: 12.5pt; line-height: 1.3; text-align: center; white-space: normal; text-wrap: balance; overflow-wrap: break-word;
+  }
   .closing {
-    background: var(--cream); border: 1px solid var(--line); border-radius: 3mm; padding: 7mm 8mm;
+    background: var(--cream); border: 1px solid var(--line); border-radius: 3mm; padding: 5mm 8mm;
     display: grid; grid-template-columns: 1.4fr 1fr; gap: 8mm; align-items: center;
   }
-  .closing .serif { font-size: 20pt; line-height: 1.15; }
+  .closing .serif { font-size: 17pt; font-style: italic; font-weight: 700; line-height: 1.25; }
   .steps { counter-reset: s; list-style: none; }
   .steps li { counter-increment: s; position: relative; padding-left: 8mm; font-size: 9pt; margin-bottom: 2mm; }
   .steps li::before { content: counter(s); position: absolute; left: 0; top: -.3mm; width: 5mm; height: 5mm; border-radius: 50%; background: var(--ink); color: var(--cream); font-size: 7pt; display: flex; align-items: center; justify-content: center; }
@@ -211,61 +241,61 @@
   <div class="frame"></div>
   <div class="arch"></div>
   <div class="inner">
-    <div class="brand"><b>UNIVERSO</b><span>DECO</span></div>
+    <div class="brand">Universo <span>Deco</span></div>
     <h1>Su tienda,<br>abierta las<br><em>24 horas.</em></h1>
-    <p class="sub">Propuesta de diseño y desarrollo de la tienda online de Universo Deco: un lugar donde sus clientes vean cada mueble y cada pieza de decoración, y la compren sin esperar respuesta a un mensaje.</p>
+    <p class="sub">Propuesta de diseño y desarrollo de la tienda online de Universo Deco: el mismo catálogo del local, disponible en internet para que sus clientes vean, elijan y compren desde cualquier ciudad.</p>
     <div class="meta">
-      <div><small>Preparado para</small>Universo Deco<br>@universo_deco</div>
+      <div><small>Preparado para</small>Javier García<br>Universo Deco</div>
+      <div><small>Preparado por</small>Joab Giraldo<br>Desarrollo web</div>
       <div><small>Fecha</small>16 de diciembre de 2026</div>
-      <div><small>Vigencia</small>15 días calendario<br>(hasta el 31 dic 2026)</div>
     </div>
   </div>
 </section>
 
-<!-- =============== 2. DIAGNÓSTICO =============== -->
+<!-- =============== 2. PUNTO DE PARTIDA =============== -->
 <section class="page">
-  <div class="eyebrow">01 · Lo que vimos</div>
-  <h2>Una marca con estilo propio,<br>que hoy vende por mensaje.</h2>
-  <p class="lead">Revisamos el Instagram de Universo Deco. La marca ya tiene lo más difícil: un estilo reconocible y producto que se ve bien en foto. Lo que falta es un canal donde ese interés se convierta en compra.</p>
+  <div class="eyebrow">01 · El punto de partida</div>
+  <h2>Un local que ya vende.<br>Una web que lo lleva más lejos.</h2>
+  <p class="lead">Universo Deco ya tiene lo más difícil: una tienda física con clientes, un estilo propio y productos que enamoran cuando se ven. El siguiente paso es llevar esa experiencia a internet sin complicar la operación del local.</p>
 
   <div class="three" style="margin-top:8mm">
-    <div class="card stat"><div class="num">660</div><div class="lbl">seguidores en Instagram, una comunidad que ya conoce la marca</div></div>
-    <div class="card stat"><div class="num">Reels</div><div class="lbl">la mayor parte del contenido es video de ambientes completos</div></div>
-    <div class="card stat"><div class="num">0</div><div class="lbl">puntos de compra directa: hoy el cliente tiene que escribir y esperar</div></div>
+    <div class="card pillar"><div class="k">Tienda física</div><p>Los clientes ven, tocan y compran en el local, como hoy.</p></div>
+    <div class="card pillar"><div class="k">Tienda online</div><p>Las mismas piezas, a la venta las 24 horas y con envíos a todo el país.</p></div>
+    <div class="card pillar"><div class="k">Un solo inventario</div><p>Con código de barras: lo que se vende en el local o en la web sale del mismo stock.</p></div>
   </div>
 
   <div class="two" style="margin-top:8mm">
     <div>
-      <h3>Lo que vende Universo Deco</h3>
-      <p class="small">Categorías que identificamos en sus publicaciones:</p>
+      <h3>Categorías sugeridas</h3>
+      <p class="small">Una estructura inicial que definiremos juntos según el catálogo real:</p>
       <div class="chips">
         <span class="chip">Salas y sofás</span>
         <span class="chip">Mesas de centro</span>
         <span class="chip">Comedores</span>
-        <span class="chip">Alcobas y cabeceros</span>
+        <span class="chip">Alcobas</span>
         <span class="chip">Lencería de cama</span>
         <span class="chip">Mesa y menaje</span>
         <span class="chip">Iluminación</span>
         <span class="chip">Cuadros</span>
         <span class="chip">Arreglos florales</span>
-        <span class="chip">Navidad</span>
+        <span class="chip">Temporada</span>
       </div>
-      <h3 style="margin-top:7mm">Su estética</h3>
-      <p class="small">Tonos crema, blanco y arena con acentos dorados; ambientes completos y elegantes, montados como en casa. La tienda debe sentirse igual: cálida, limpia y con las fotos como protagonistas.</p>
+      <h3 style="margin-top:7mm">La experiencia</h3>
+      <p class="small">Que la web se sienta como entrar al local: cálida, ordenada y con las fotos de los ambientes como protagonistas.</p>
     </div>
     <div>
-      <h3>Lo que se pierde hoy</h3>
+      <h3>Lo que la tienda online resuelve</h3>
       <ul class="check">
-        <li><b>Ventas fuera de horario.</b> Quien ve un reel a las 11 p.m. no tiene dónde comprar en ese momento.</li>
-        <li><b>Precios y medidas por DM.</b> Cada pregunta repetida es tiempo del equipo y un cliente que puede enfriarse.</li>
-        <li><b>Catálogo disperso.</b> Los productos quedan enterrados en el feed; no hay forma de filtrar por categoría, precio o espacio.</li>
-        <li><b>Confianza.</b> Un sitio propio con pagos seguros respalda a la marca frente a clientes nuevos de otras ciudades.</li>
+        <li><b>Ventas fuera del horario del local.</b> El cliente compra cuando le queda cómodo, también de noche y en festivos.</li>
+        <li><b>Clientes de otras ciudades.</b> Quien no puede ir al local compra con envío a domicilio.</li>
+        <li><b>Menos preguntas repetidas.</b> Precio, medidas, materiales y disponibilidad quedan visibles en cada producto.</li>
+        <li><b>Inventario en orden.</b> Cada producto con su código de barras, para saber en todo momento qué hay y dónde.</li>
       </ul>
     </div>
   </div>
 
   <div class="rule"></div>
-  <p class="quote">El objetivo: que cada reel tenga un enlace a un producto que se pueda pagar en tres clics.</p>
+  <p class="quote">El objetivo: que el local y la web funcionen como un solo negocio, y que cualquier cliente pueda comprar desde donde esté.</p>
 
   <div class="foot"><span>UNIVERSO DECO · PROPUESTA TIENDA ONLINE</span><span>02</span></div>
 </section>
@@ -274,13 +304,13 @@
 <section class="page">
   <div class="eyebrow">02 · La solución</div>
   <h2>Una tienda online a la medida<br>de Universo Deco.</h2>
-  <p class="lead">Diseño propio (no una plantilla genérica), pensada primero para celular, que es desde donde llega el tráfico de Instagram.</p>
+  <p class="lead">Diseño propio, no una plantilla genérica, pensado primero para el celular, que es desde donde compra la mayoría de los clientes.</p>
 
-  <div class="browser" style="margin-top:7mm">
-    <div class="bar"><i></i><i></i><i></i><span class="url">universodeco.com.co</span></div>
+  <div class="browser" style="margin-top:6mm">
+    <div class="bar"><i></i><i></i><i></i><span class="url">www.su-dominio.com</span></div>
     <div class="site-nav">
-      <div class="brand"><b>UNIVERSO</b><span>DECO</span></div>
-      <div class="links"><span>Salas</span><span>Comedores</span><span>Alcobas</span><span>Decoración</span><span>Navidad</span><span>🛒 2</span></div>
+      <div class="brand">Universo <span>Deco</span></div>
+      <div class="links"><span>Salas</span><span>Comedores</span><span>Alcobas</span><span>Decoración</span><span>Visítenos</span><span>🛒 2</span></div>
     </div>
     <div class="hero">
       <div class="txt">
@@ -301,21 +331,67 @@
 
   <div class="features">
     <div class="feat"><div class="ic">1</div><div><b>Catálogo por categorías y ambientes</b><span>Filtros por espacio, precio y color. Fichas con galería, medidas, materiales y variantes.</span></div></div>
-    <div class="feat"><div class="ic">2</div><div><b>Carrito y pago en línea</b><span>Tarjeta, PSE, Nequi y otros medios a través de una pasarela colombiana (Wompi, Mercado Pago o ePayco).</span></div></div>
-    <div class="feat"><div class="ic">3</div><div><b>Compra asistida por WhatsApp</b><span>Para muebles grandes o personalizados: botón que abre WhatsApp con el producto ya identificado.</span></div></div>
-    <div class="feat"><div class="ic">4</div><div><b>Panel de administración</b><span>Ustedes cargan productos, cambian precios, manejan inventario y ven los pedidos sin depender de nosotros.</span></div></div>
-    <div class="feat"><div class="ic">5</div><div><b>Envíos a todo el país</b><span>Reglas de envío por ciudad o por tipo de producto, con seguimiento del estado del pedido.</span></div></div>
-    <div class="feat"><div class="ic">6</div><div><b>Rápida, segura y encontrable</b><span>Optimizada para celular, certificado SSL y SEO básico para aparecer en Google.</span></div></div>
+    <div class="feat"><div class="ic">2</div><div><b>Carrito y pago en línea</b><span>Tarjeta, PSE, Nequi y más, con una pasarela colombiana (Wompi, Mercado Pago o ePayco).</span></div></div>
+    <div class="feat new"><div class="ic">3</div><div><b>Lectura de código de barras</b><span>Cada producto con su código. Se escanea con el celular o con un lector en el mostrador.</span></div></div>
+    <div class="feat"><div class="ic">4</div><div><b>Local y web conectados</b><span>Un solo inventario, opción de recoger en tienda y datos del local (dirección, horario, mapa).</span></div></div>
+    <div class="feat"><div class="ic">5</div><div><b>Compra asistida por WhatsApp</b><span>Para muebles grandes o a medida: el chat abre con el producto ya identificado.</span></div></div>
+    <div class="feat"><div class="ic">6</div><div><b>Panel de administración</b><span>Ustedes cargan productos, cambian precios y ven los pedidos sin depender de nadie.</span></div></div>
+    <div class="feat"><div class="ic">7</div><div><b>Envíos a todo el país</b><span>Reglas de envío por ciudad o por tipo de producto, con estado del pedido.</span></div></div>
+    <div class="feat"><div class="ic">8</div><div><b>Rápida, segura y encontrable</b><span>Optimizada para celular, certificado SSL y SEO básico para aparecer en Google.</span></div></div>
   </div>
 
   <div class="foot"><span>UNIVERSO DECO · PROPUESTA TIENDA ONLINE</span><span>03</span></div>
 </section>
 
-<!-- =============== 4. INVERSIÓN =============== -->
+<!-- =============== 4. CÓDIGO DE BARRAS =============== -->
 <section class="page">
-  <div class="eyebrow">03 · Inversión</div>
+  <div class="eyebrow">03 · Inventario con código de barras</div>
+  <h2>Cada producto,<br>a un escaneo de distancia.</h2>
+  <p class="lead">Todos los productos de la tienda tendrán su propio código de barras. Si ya lo traen del proveedor, se usa ese; si no, el sistema lo genera y se imprime en una etiqueta. Así el local y la web hablan el mismo idioma.</p>
+
+  <div class="barcode-band" style="margin-top:7mm">
+    <div class="bc"><div class="bars"></div><div class="code">7 701234 567890</div></div>
+    <div>
+      <div class="tag">Incluido en ambos planes</div>
+      <h3>Lector desde el celular o el mostrador</h3>
+      <p>No hace falta comprar equipos especiales: el panel usa la cámara del celular para leer el código. Si prefieren, también funciona con un lector USB conectado al computador del local.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:8mm">Para qué se usa en el día a día</h3>
+  <div class="bc-steps">
+    <div class="card"><div class="n">1</div><b>Buscar al instante</b><p>Se escanea el producto y aparecen su ficha, precio y unidades disponibles.</p></div>
+    <div class="card"><div class="n">2</div><b>Cargar inventario</b><p>Cuando llega mercancía, se escanea cada pieza y el stock se actualiza solo.</p></div>
+    <div class="card"><div class="n">3</div><b>Vender en el local</b><p>La venta de mostrador se registra con un escaneo y se descuenta de la web. (Plan Profesional)</p></div>
+  </div>
+
+  <div class="two" style="margin-top:8mm">
+    <div>
+      <h3>Lo que evita</h3>
+      <ul class="check">
+        <li>Vender en la web algo que ya se vendió en el local</li>
+        <li>Errores al digitar referencias y precios a mano</li>
+        <li>Conteos de inventario largos con libreta</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Lo que incluye</h3>
+      <ul class="check">
+        <li>Código único por producto y por variante (color, medida)</li>
+        <li>Generación e impresión de etiquetas desde el panel</li>
+        <li>Historial de entradas y salidas de cada producto</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot"><span>UNIVERSO DECO · PROPUESTA TIENDA ONLINE</span><span>04</span></div>
+</section>
+
+<!-- =============== 5. PLANES =============== -->
+<section class="page">
+  <div class="eyebrow">04 · Inversión</div>
   <h2>Dos planes, según qué tan<br>rápido quieren crecer.</h2>
-  <p class="lead">Ambos planes incluyen diseño a la medida, desarrollo, configuración de pagos, capacitación y puesta en línea. La diferencia está en las herramientas de venta y el acompañamiento.</p>
+  <p class="lead">Ambos incluyen diseño a la medida, desarrollo, pagos en línea, lector de código de barras, capacitación y puesta en línea. La diferencia está en las herramientas de venta y el acompañamiento.</p>
 
   <div class="plans">
     <div class="plan">
@@ -328,9 +404,11 @@
         <li>Inicio, catálogo, ficha de producto, carrito y checkout</li>
         <li>Carga inicial de hasta 60 productos</li>
         <li>Pasarela de pagos colombiana configurada</li>
+        <li class="hl">Código de barras por producto: búsqueda y actualización de inventario escaneando</li>
         <li>Botón de compra por WhatsApp</li>
         <li>Panel para administrar productos y pedidos</li>
-        <li>Páginas: Nosotros, Contacto, Envíos y devoluciones, Términos</li>
+        <li>Página del local: dirección, horario y mapa</li>
+        <li>Páginas de envíos, devoluciones y términos</li>
         <li>SEO básico y certificado SSL</li>
         <li>Capacitación de 1 sesión (grabada)</li>
         <li>1 mes de soporte después del lanzamiento</li>
@@ -339,93 +417,66 @@
     <div class="plan pro">
       <div class="tag">Recomendado</div>
       <h3>Profesional</h3>
-      <p class="desc">Para vender más y convertir mejor el tráfico de Instagram.</p>
+      <p class="desc">Para vender más y unir por completo el local y la web.</p>
       <div class="price">$3.800.000 <small>COP</small></div>
       <p class="note">Pago único por desarrollo</p>
       <div class="plus">Todo lo del plan Esencial, más:</div>
       <ul class="check">
         <li>Carga inicial de hasta 150 productos</li>
-        <li>Sección «Compra el ambiente»: un ambiente con todos sus productos enlazados</li>
-        <li>Cotizador para muebles a medida o personalizados</li>
-        <li>Cupones y descuentos (temporada, Navidad, Black Friday)</li>
+        <li class="hl">Ventas de mostrador escaneando el código: un solo inventario entre local y web</li>
+        <li class="hl">Etiquetas con código de barras listas para imprimir</li>
+        <li>Opción «Recoger en tienda»</li>
+        <li>Sección «Compra el ambiente» con todos sus productos enlazados</li>
+        <li>Cotizador para muebles a medida</li>
+        <li>Cupones y descuentos de temporada</li>
         <li>Costo de envío calculado por ciudad</li>
-        <li>Correos automáticos de confirmación y estado del pedido</li>
-        <li>Catálogo conectado a Meta para etiquetar productos en Instagram</li>
-        <li>Google Analytics y Meta Pixel para medir y hacer pauta</li>
-        <li>Capacitación de 2 sesiones</li>
-        <li>3 meses de soporte después del lanzamiento</li>
+        <li>Correos automáticos del estado del pedido</li>
+        <li>Catálogo conectado a Meta (Instagram y Facebook)</li>
+        <li>Google Analytics y Meta Pixel</li>
+        <li>Capacitación de 2 sesiones y 3 meses de soporte</li>
       </ul>
     </div>
   </div>
 
-  <h3 style="margin-top:8mm">Resumen de costos del primer año</h3>
-  <p class="small">El dominio y el hosting son servicios de terceros, se pagan aparte y quedan a nombre de Universo Deco.</p>
-  <table class="costs">
-    <thead><tr><th>Concepto</th><th>Esencial</th><th>Profesional</th></tr></thead>
-    <tbody>
-      <tr><td>Diseño y desarrollo de la tienda<small>Pago único</small></td><td>$3.000.000</td><td>$3.800.000</td></tr>
-      <tr><td>Dominio<small>Servicio de terceros, renovación anual</small></td><td>$268.996</td><td>$268.996</td></tr>
-      <tr><td>Hosting<small>Servicio de terceros, renovación anual</small></td><td>$571.200</td><td>$571.200</td></tr>
-      <tr class="total"><td>Total primer año</td><td>$3.840.196</td><td>$4.640.196</td></tr>
-    </tbody>
-  </table>
-  <p class="small" style="margin-top:3mm">Desde el segundo año solo se renuevan dominio y hosting: <b>$840.196 COP al año</b>. Valores en pesos colombianos.</p>
-
-  <div class="foot"><span>UNIVERSO DECO · PROPUESTA TIENDA ONLINE</span><span>04</span></div>
+  <div class="foot"><span>UNIVERSO DECO · PROPUESTA TIENDA ONLINE</span><span>05</span></div>
 </section>
 
-<!-- =============== 5. CRONOGRAMA Y CONDICIONES =============== -->
+<!-- =============== 6. COSTOS Y PAGO =============== -->
 <section class="page">
-  <div class="eyebrow">04 · Cómo trabajamos</div>
-  <h2>De la idea a la tienda<br>en seis semanas.</h2>
-  <p class="lead">Cronograma del plan Profesional. El plan Esencial se entrega en cinco semanas. Los tiempos corren desde el anticipo y la entrega de fotos y datos de los productos.</p>
+  <div class="eyebrow">05 · Inversión total</div>
+  <h2>Cuánto cuesta y cómo se paga.</h2>
+  <p class="lead">Un solo pago por el desarrollo, en tres partes, sin mensualidades.</p>
 
-  <div class="timeline">
-    <div class="tl-head"><div></div><div class="weeks"><span>Sem 1</span><span>Sem 2</span><span>Sem 3</span><span>Sem 4</span><span>Sem 5</span><span>Sem 6</span></div></div>
-    <div class="tl-row"><div class="lbl"><b>Descubrimiento</b><span>Catálogo, envíos, medios de pago</span></div><div class="tl-track"><div class="on"></div><div></div><div></div><div></div><div></div><div></div></div></div>
-    <div class="tl-row"><div class="lbl"><b>Diseño</b><span>Propuesta visual y aprobación</span></div><div class="tl-track"><div class="on"></div><div class="on"></div><div></div><div></div><div></div><div></div></div></div>
-    <div class="tl-row"><div class="lbl"><b>Desarrollo</b><span>Tienda, panel y pasarela</span></div><div class="tl-track"><div></div><div></div><div class="on"></div><div class="on"></div><div></div><div></div></div></div>
-    <div class="tl-row"><div class="lbl"><b>Carga de productos</b><span>Fotos, textos, precios, variantes</span></div><div class="tl-track"><div></div><div></div><div></div><div class="on"></div><div class="on"></div><div></div></div></div>
-    <div class="tl-row"><div class="lbl"><b>Pruebas y lanzamiento</b><span>Compras de prueba y capacitación</span></div><div class="tl-track"><div></div><div></div><div></div><div></div><div class="on"></div><div class="on"></div></div></div>
+  <h3 style="margin-top:5mm">Resumen de la inversión</h3>
+  <div class="costs">
+    <div class="row head"><div>Concepto</div><div>Esencial</div><div>Profesional</div></div>
+    <div class="row"><div class="concept"><b>Diseño y desarrollo de la tienda</b><small>Pago único</small></div><div>$3.000.000</div><div>$3.800.000</div></div>
+    <div class="row"><div class="concept"><b>Dominio + correo profesional</b><small>Dominio por 3 años · correo profesional por 1 año</small></div><div>$268.996</div><div>$268.996</div></div>
+    <div class="row"><div class="concept"><b>Hosting</b><small>Alojamiento de la tienda por 4 años</small></div><div>$571.200</div><div>$571.200</div></div>
+    <div class="row total"><div class="concept"><b>Total inversión inicial</b></div><div>$3.840.196</div><div>$4.640.196</div></div>
   </div>
+  <p class="small" style="margin-top:3mm">Cubre <b>3 años de dominio</b> y <b>4 años de hosting</b>, sin pagos anuales; el correo profesional se renueva al primer año. Valores en COP.</p>
 
-  <div class="rule"></div>
-
-  <div class="two">
-    <div>
-      <h3>Forma de pago del desarrollo</h3>
-      <div class="pay">
-        <div class="card"><div class="pct">50%</div><b>Anticipo</b><span class="small">Al firmar. Inicia el proyecto.</span></div>
-        <div class="card"><div class="pct">30%</div><b>Diseño</b><span class="small">Al aprobar el diseño.</span></div>
-        <div class="card"><div class="pct">20%</div><b>Entrega</b><span class="small">Al publicar la tienda.</span></div>
-      </div>
-      <p class="small" style="margin-top:3mm">Dominio y hosting se pagan al inicio, junto con el anticipo, para dejarlos registrados a nombre de Universo Deco.</p>
-    </div>
-    <div>
-      <h3>Lo que necesitamos de ustedes</h3>
-      <ul class="check">
-        <li>Logo y colores de marca</li>
-        <li>Fotos de los productos (las de Instagram sirven como punto de partida)</li>
-        <li>Lista de productos con precio, medidas, materiales y stock</li>
-        <li>Políticas de envío, cambios y garantía</li>
-        <li>Cuenta de la pasarela de pagos a nombre del negocio (los acompañamos a crearla)</li>
-      </ul>
-    </div>
+  <h3 style="margin-top:6mm">Forma de pago del desarrollo</h3>
+  <div class="pay">
+    <div class="card"><div class="pct">50%</div><b>Anticipo · al aceptar</b>
+      <div class="amt"><span>Esencial</span><strong>$1.500.000</strong></div>
+      <div class="amt"><span>Profesional</span><strong>$1.900.000</strong></div></div>
+    <div class="card"><div class="pct">30%</div><b>Diseño · al aprobar</b>
+      <div class="amt"><span>Esencial</span><strong>$900.000</strong></div>
+      <div class="amt"><span>Profesional</span><strong>$1.140.000</strong></div></div>
+    <div class="card"><div class="pct">20%</div><b>Entrega · al publicar</b>
+      <div class="amt"><span>Esencial</span><strong>$600.000</strong></div>
+      <div class="amt"><span>Profesional</span><strong>$760.000</strong></div></div>
   </div>
+  <p class="small" style="margin-top:3mm">Dominio, correo y hosting (<b>$840.196</b>) se pagan junto con el anticipo para registrarlos a nombre de Universo Deco. <b>Pago total al inicio: $2.340.196</b> (Esencial) o <b>$2.740.196</b> (Profesional).</p>
 
-  <h3 style="margin-top:6mm">No incluido</h3>
-  <p class="small">Comisiones de la pasarela de pagos (las cobra la pasarela por cada venta, según su tarifa vigente), costo de las transportadoras, sesión de fotos profesional, pauta publicitaria y cambios de alcance fuera de lo descrito en esta propuesta. Rondas de ajustes de diseño incluidas: 2.</p>
+  <h3 style="margin-top:4mm">No incluido</h3>
+  <p class="small">Comisiones de la pasarela de pagos (las cobra la pasarela por cada venta, según su tarifa vigente), costo de las transportadoras, lector USB e impresora de etiquetas (opcionales), sesión de fotos profesional, pauta publicitaria y cambios de alcance fuera de lo descrito. Rondas de ajustes de diseño incluidas: 2.</p>
 
-  <div class="closing" style="margin-top:7mm">
-    <div class="serif">Listos para que Universo Deco venda también mientras duerme.</div>
-    <ol class="steps">
-      <li>Elegir el plan</li>
-      <li>Firmar y pagar el anticipo</li>
-      <li>Reunión de arranque esa misma semana</li>
-    </ol>
-  </div>
+  <div class="closing-band">Listos para que Universo Deco venda también cuando el local está cerrado.</div>
 
-  <div class="foot"><span>Preparado por Joab Giraldo · Desarrollo web</span><span>05</span></div>
+  <div class="foot"><span>Preparado por Joab Giraldo · Desarrollo web</span><span>06</span></div>
 </section>
 
 </body>

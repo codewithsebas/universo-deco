@@ -14,6 +14,7 @@ import { formatCOP, orderNumber } from "@/lib/format";
 import type { Quote } from "@/lib/types";
 import { useKeyboardWedge } from "@/hooks/useKeyboardWedge";
 import { EmptyState, Panel, Spinner } from "./ui";
+import { Choice } from "./Choice";
 
 type Line = { productId: string; name: string; sku: string; price: number; stock: number; image: string | null; qty: number };
 type Hit = { id: string; name: string; sku: string; stock: number; price: number; image: string | null };
@@ -140,11 +141,12 @@ export default function CounterSale() {
           <ul className="mt-3 grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
             {hits.map((h) => (
               <li key={h.id}>
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   disabled={h.stock <= 0}
                   onClick={() => add(h)}
-                  className="press flex w-full items-center gap-3 rounded-xl border border-line p-2 text-left hover:border-gold hover:bg-blush disabled:opacity-50"
+                  className="group/hit h-auto w-full justify-start gap-3 rounded-xl p-2 text-left font-normal hover:border-ink/30 hover:bg-cream"
                 >
                   <div className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-sand">
                     {h.image && <Image src={h.image} alt="" fill sizes="44px" className="object-cover" />}
@@ -153,8 +155,8 @@ export default function CounterSale() {
                     <div className="truncate font-medium">{h.name}</div>
                     <div className="text-xs text-muted">{formatCOP(h.price)} · {h.stock > 0 ? `${h.stock} und.` : "Agotado"}</div>
                   </div>
-                  <Plus className="size-4 text-gold" />
-                </button>
+                  <Plus className="size-4 text-ink transition-transform duration-200 group-hover/hit:rotate-90" />
+                </Button>
               </li>
             ))}
           </ul>
@@ -185,12 +187,12 @@ export default function CounterSale() {
                     {issue && <div className="text-xs text-danger">{issue.message}</div>}
                   </div>
                   <div className="flex items-center rounded-full border border-line">
-                    <button type="button" className="press grid size-8 place-items-center rounded-full disabled:opacity-30" aria-label="Restar" disabled={l.qty <= 1} onClick={() => setLines((ls) => ls.map((x) => (x.productId === l.productId ? { ...x, qty: x.qty - 1 } : x)))}><Minus className="size-3.5" /></button>
+                    <Button type="button" variant="ghost" size="icon-sm" aria-label="Restar" disabled={l.qty <= 1} onClick={() => setLines((ls) => ls.map((x) => (x.productId === l.productId ? { ...x, qty: x.qty - 1 } : x)))}><Minus className="size-3.5" /></Button>
                     <span className="w-7 text-center text-sm tabular-nums">{l.qty}</span>
-                    <button type="button" className="press grid size-8 place-items-center rounded-full disabled:opacity-30" aria-label="Sumar" disabled={l.qty >= l.stock} onClick={() => setLines((ls) => ls.map((x) => (x.productId === l.productId ? { ...x, qty: x.qty + 1 } : x)))}><Plus className="size-3.5" /></button>
+                    <Button type="button" variant="ghost" size="icon-sm" aria-label="Sumar" disabled={l.qty >= l.stock} onClick={() => setLines((ls) => ls.map((x) => (x.productId === l.productId ? { ...x, qty: x.qty + 1 } : x)))}><Plus className="size-3.5" /></Button>
                   </div>
                   <span className="w-24 text-right text-sm tabular-nums">{formatCOP(l.price * l.qty)}</span>
-                  <button type="button" className="press grid size-8 place-items-center rounded-full text-muted hover:bg-danger/10 hover:text-danger" aria-label={`Quitar ${l.name}`} onClick={() => setLines((ls) => ls.filter((x) => x.productId !== l.productId))}><Trash2 className="size-4" /></button>
+                  <Button type="button" variant="ghost" size="icon-sm" className="text-muted hover:bg-danger/10 hover:text-danger" aria-label={`Quitar ${l.name}`} onClick={() => setLines((ls) => ls.filter((x) => x.productId !== l.productId))}><Trash2 className="size-4" /></Button>
                 </li>
               );
             })}
@@ -200,10 +202,15 @@ export default function CounterSale() {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="pos-method">Medio de pago</Label>
-              <select id="pos-method" value={method} onChange={(e) => setMethod(e.target.value as typeof method)} className="h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm outline-none focus:border-gold">
-                <option value="efectivo_local">Efectivo / datáfono</option>
-                <option value="transferencia">Transferencia</option>
-              </select>
+              <Choice<typeof method>
+                id="pos-method"
+                value={method}
+                onChange={setMethod}
+                options={[
+                  { value: "efectivo_local", label: "Efectivo / datáfono" },
+                  { value: "transferencia", label: "Transferencia" },
+                ]}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="pos-coupon">Cupón</Label>

@@ -52,8 +52,8 @@ export function RevenueColumns({ series }: { series: { day: string; revenue: num
                 className="group flex h-full flex-1 items-end justify-center outline-none"
               >
                 <span
-                  className={`block w-full max-w-6 rounded-t-[4px] transition-[height,background-color] duration-500 ${hover === i ? "bg-gold-dark" : "bg-gold"} ${s.revenue === 0 ? "opacity-0" : ""}`}
-                  style={{ height: `${(s.revenue / max) * 100}%`, minHeight: s.revenue > 0 ? 3 : 0 }}
+                  className={`animate-grow-up block w-full max-w-6 rounded-t-[4px] transition-[height,background-color] duration-500 ${hover === i ? "bg-gold-dark" : "bg-gold"} ${s.revenue === 0 ? "opacity-0" : ""}`}
+                  style={{ height: `${(s.revenue / max) * 100}%`, minHeight: s.revenue > 0 ? 3 : 0, animationDelay: `${Math.min(i * 12, 400)}ms` }}
                 />
               </button>
             ))}
@@ -65,7 +65,7 @@ export function RevenueColumns({ series }: { series: { day: string; revenue: num
           )}
           {hover !== null && series[hover] && (
             <div
-              className="animate-fade-in pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full rounded-xl border border-line bg-paper px-3 py-2 text-xs shadow-lg"
+              className="animate-in fade-in-0 zoom-in-95 pointer-events-none absolute -top-2 duration-150 z-10 -translate-x-1/2 -translate-y-full rounded-xl border border-line bg-paper px-3 py-2 text-xs shadow-lg"
               style={{ left: `${((hover + 0.5) / series.length) * 100}%` }}
               role="tooltip"
             >
@@ -131,7 +131,7 @@ export function BarList({ items, format = "cop" }: { items: { label: string; sub
             <span className="shrink-0 tabular-nums text-ink">{fmt(it.value)}</span>
           </div>
           <div className="mt-1.5 h-2 rounded-full bg-sand">
-            <div className="h-full rounded-full bg-gold transition-[width,background-color] duration-700 group-hover:bg-gold-dark" style={{ width: `${(it.value / max) * 100}%` }} />
+            <div className="animate-grow-right h-full rounded-full bg-gold transition-[width,background-color] duration-700 group-hover:bg-gold-dark" style={{ width: `${(it.value / max) * 100}%` }} />
           </div>
         </li>
       ))}

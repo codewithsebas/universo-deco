@@ -2,17 +2,30 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Fragment, useTransition } from "react";
 import {
-  BadgePercent, BarChart3, Boxes, CreditCard, LayoutDashboard, LogOut, Menu, Package, ReceiptText, ScanBarcode,
-  Settings, ShieldCheck, ShoppingBag, Store, Tags, Users, X,
+  BadgePercent, BarChart3, Boxes, ChevronsUpDown, CreditCard, ExternalLink, LayoutDashboard, LogOut, Package, ReceiptText,
+  ScanBarcode, Settings, ShieldCheck, ShoppingBag, Store, Tags, Users,
 } from "lucide-react";
-import { Logo } from "@/components/Header";
+import BrandLogo, { InfinityMark } from "@/components/BrandLogo";
 import { logout } from "@/lib/actions/auth";
 import { MODULES, ROLE_MODULES, type ModuleKey } from "@/lib/permissions";
 import { ROLE_LABEL } from "@/lib/format";
 import type { StaffRole } from "@/lib/database.types";
-import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu,
+  SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarRail, SidebarTrigger, useSidebar,
+} from "@/components/ui/sidebar";
+import { Spinner } from "./ui";
 
 const ICONS: Record<ModuleKey, typeof Store> = {
   dashboard: LayoutDashboard,
@@ -37,113 +50,170 @@ const GROUPS: { label: string; items: ModuleKey[] }[] = [
   { label: "Ajustes", items: ["usuarios", "configuracion"] },
 ];
 
-function Nav({ role, onNavigate }: { role: StaffRole; onNavigate?: () => void }) {
+type StaffInfo = { fullName: string; email: string; role: StaffRole };
+
+function isActive(href: string, pathname: string) {
+  return href === "/panel" ? pathname === "/panel" : pathname.startsWith(href);
+}
+
+function NavGroups({ role }: { role: StaffRole }) {
   const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
   const allowed = ROLE_MODULES[role];
+  return GROUPS.map((g) => {
+    const items = g.items.filter((m) => allowed.includes(m));
+    if (!items.length) return null;
+    return (
+      <SidebarGroup key={g.label}>
+        <SidebarGroupLabel className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-white/40">{g.label}</SidebarGroupLabel>
+        <SidebarMenu>
+          {items.map((m) => {
+            const { href, label } = MODULES[m];
+            const Icon = ICONS[m];
+            const active = isActive(href, pathname);
+            return (
+              <SidebarMenuItem key={m}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={active}
+                  tooltip={label}
+                  className="relative h-9 rounded-xl transition-[background-color,color,padding,transform] duration-200 hover:translate-x-0.5 data-[active=true]:font-medium"
+                >
+                  <Link href={href} onClick={() => isMobile && setOpenMobile(false)}>
+                    <span
+                      className={`absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-white transition-all duration-300 group-data-[collapsible=icon]:hidden ${active ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0"}`}
+                    />
+                    <Icon className="transition-transform duration-200 group-hover/menu-item:scale-110" />
+                    <span>{label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            );
+          })}
+        </SidebarMenu>
+      </SidebarGroup>
+    );
+  });
+}
+
+function UserMenu({ staff }: { staff: StaffInfo }) {
+  const { isMobile } = useSidebar();
+  const [pending, start] = useTransition();
+  const name = staff.fullName || staff.email;
   return (
-    <nav className="space-y-6" aria-label="Panel">
-      {GROUPS.map((g) => {
-        const items = g.items.filter((m) => allowed.includes(m));
-        if (!items.length) return null;
-        return (
-          <div key={g.label}>
-            <div className="mb-2 px-3 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-white/40">{g.label}</div>
-            <ul className="space-y-0.5">
-              {items.map((m) => {
-                const { href, label } = MODULES[m];
-                const Icon = ICONS[m];
-                const active = href === "/panel" ? pathname === "/panel" : pathname.startsWith(href);
-                return (
-                  <li key={m}>
-                    <Link
-                      href={href}
-                      onClick={onNavigate}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors",
-                        active ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white",
-                      )}
-                    >
-                      <span className={cn("absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-gold transition-opacity", active ? "opacity-100" : "opacity-0")} />
-                      <Icon className={cn("size-[18px] shrink-0 transition-colors", active ? "text-gold-soft" : "text-white/45 group-hover:text-gold-soft")} />
-                      {label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        );
-      })}
-    </nav>
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuButton size="lg" className="rounded-xl data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
+              <Avatar className="size-8 rounded-full">
+                <AvatarFallback className="bg-white text-sm font-semibold text-black">{name.slice(0, 1).toUpperCase()}</AvatarFallback>
+              </Avatar>
+              <div className="grid flex-1 text-left leading-tight">
+                <span className="truncate text-sm font-medium text-white">{name}</span>
+                <span className="truncate text-xs text-white/50">{ROLE_LABEL[staff.role]}</span>
+              </div>
+              <ChevronsUpDown className="ml-auto size-4 text-white/50" />
+            </SidebarMenuButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side={isMobile ? "top" : "right"} align="end" sideOffset={8} className="w-60 rounded-xl">
+            <DropdownMenuLabel className="font-normal">
+              <div className="text-sm font-medium">{name}</div>
+              <div className="truncate text-xs text-muted">{staff.email}</div>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem asChild>
+                <Link href="/" target="_blank">
+                  <Store /> Ver tienda online <ExternalLink className="ml-auto size-3.5 text-muted" />
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              disabled={pending}
+              onSelect={(e) => {
+                e.preventDefault();
+                start(() => logout());
+              }}
+            >
+              {pending ? <Spinner /> : <LogOut />} Cerrar sesión
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
   );
 }
 
-function UserCard({ name, email, role }: { name: string; email: string; role: StaffRole }) {
+function Crumbs() {
+  const pathname = usePathname();
+  const entry = (Object.values(MODULES) as { label: string; href: string }[])
+    .filter((m) => m.href !== "/panel" && pathname.startsWith(m.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  const deeper = entry && pathname.length > entry.href.length;
+  const sub = pathname.endsWith("/nuevo") ? "Nuevo" : "Detalle";
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white/5 p-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gold font-serif text-white">{(name || email).slice(0, 1).toUpperCase()}</span>
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-sm text-white">{name || email}</div>
-        <div className="text-xs text-white/50">{ROLE_LABEL[role]}</div>
-      </div>
-      <form action={logout}>
-        <button className="press grid size-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white" aria-label="Cerrar sesión" title="Cerrar sesión">
-          <LogOut className="size-4" />
-        </button>
-      </form>
-    </div>
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem className="hidden sm:block">
+          {entry ? <BreadcrumbLink asChild><Link href="/panel">Panel</Link></BreadcrumbLink> : <BreadcrumbPage>Dashboard</BreadcrumbPage>}
+        </BreadcrumbItem>
+        {entry && (
+          <Fragment>
+            <BreadcrumbSeparator className="hidden sm:block" />
+            <BreadcrumbItem>
+              {deeper ? <BreadcrumbLink asChild><Link href={entry.href}>{entry.label}</Link></BreadcrumbLink> : <BreadcrumbPage>{entry.label}</BreadcrumbPage>}
+            </BreadcrumbItem>
+            {deeper && (
+              <Fragment>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{sub}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </Fragment>
+            )}
+          </Fragment>
+        )}
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }
 
-export default function AdminShell({ staff, children }: { staff: { fullName: string; email: string; role: StaffRole }; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+export default function AdminShell({ staff, defaultOpen = true, children }: { staff: StaffInfo; defaultOpen?: boolean; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-cream lg:grid lg:grid-cols-[264px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col bg-ink px-4 py-6 lg:flex">
-        <Link href="/panel" className="px-3 text-white transition-opacity hover:opacity-80">
-          <Logo className="text-[26px]" />
-        </Link>
-        <div className="no-scrollbar mt-8 flex-1 overflow-y-auto">
-          <Nav role={staff.role} />
-        </div>
-        <Link href="/" target="_blank" className="mb-3 flex items-center gap-2 px-3 text-xs text-white/55 transition-colors hover:text-gold-soft">
-          <Store className="size-4" /> Ver tienda online
-        </Link>
-        <UserCard name={staff.fullName} email={staff.email} role={staff.role} />
-      </aside>
+    <SidebarProvider defaultOpen={defaultOpen} data-panel className="bg-cream">
+      <Sidebar collapsible="icon" className="border-r-0">
+        <SidebarHeader className="px-3 pb-2 pt-5">
+          <Link href="/panel" className="flex h-12 items-center px-1 text-white transition-opacity hover:opacity-80" aria-label="Universo Deco, inicio del panel">
+            <BrandLogo className="text-[19px] transition-opacity duration-200 group-data-[collapsible=icon]:hidden" />
+            <InfinityMark className="hidden h-5 w-auto group-data-[collapsible=icon]:block" />
+          </Link>
+        </SidebarHeader>
+        <SidebarContent className="no-scrollbar gap-1 px-1">
+          <NavGroups role={staff.role} />
+        </SidebarContent>
+        <SidebarFooter className="p-3">
+          <UserMenu staff={staff} />
+        </SidebarFooter>
+        <SidebarRail />
+      </Sidebar>
 
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-paper/90 px-4 backdrop-blur lg:hidden">
-        <button onClick={() => setOpen(true)} className="press rounded-full p-2 hover:bg-sand" aria-label="Abrir menú">
-          <Menu className="size-5" />
-        </button>
-        <Link href="/panel">
-          <Logo className="text-xl" />
-        </Link>
-        <span className="w-9" />
-      </header>
-
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú del panel">
-          <div className="animate-fade-in absolute inset-0 bg-ink/50" onClick={() => setOpen(false)} />
-          <div className="animate-slide-in-left absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col bg-ink px-4 py-5">
-            <div className="flex items-center justify-between px-3 text-white">
-              <Logo className="text-2xl" />
-              <button onClick={() => setOpen(false)} className="press rounded-full p-1.5 hover:bg-white/10" aria-label="Cerrar menú">
-                <X className="size-5" />
-              </button>
-            </div>
-            <div className="mt-6 flex-1 overflow-y-auto">
-              <Nav role={staff.role} onNavigate={() => setOpen(false)} />
-            </div>
-            <UserCard name={staff.fullName} email={staff.email} role={staff.role} />
-          </div>
-        </div>
-      )}
-
-      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
-        <div className="mx-auto max-w-[1280px]">{children}</div>
-      </main>
-    </div>
+      <SidebarInset className="min-w-0 bg-cream">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-cream/80 px-4 backdrop-blur-md transition-[height] sm:px-6 lg:px-10">
+          <SidebarTrigger className="-ml-1.5 rounded-full" />
+          <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
+          <Crumbs />
+          <Button asChild variant="ghost" size="sm" className="ml-auto hidden sm:inline-flex">
+            <Link href="/" target="_blank">
+              <Store /> Ver tienda
+            </Link>
+          </Button>
+        </header>
+        <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+          <div className="mx-auto max-w-[1280px]">{children}</div>
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

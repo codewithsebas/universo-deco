@@ -14,6 +14,7 @@ import { ORDER_STATUS, formatCOP } from "@/lib/format";
 import type { DeliveryMethod, OrderStatus, PaymentStatus } from "@/lib/database.types";
 import { ConfirmAction } from "./ConfirmAction";
 import { Panel, Spinner } from "./ui";
+import { Choice } from "./Choice";
 
 type Next = Exclude<OrderStatus, "pendiente" | "cancelado" | "pagado">;
 
@@ -77,10 +78,15 @@ export default function OrderActions({ order }: {
                 <div className="space-y-4">
                   <div className="space-y-1.5">
                     <Label htmlFor="pm">Medio</Label>
-                    <select id="pm" value={payMethod} onChange={(e) => setPayMethod(e.target.value as typeof payMethod)} className="h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm outline-none focus:border-gold">
-                      <option value="transferencia">Transferencia bancaria</option>
-                      <option value="efectivo_local">Pago en el local (efectivo / datáfono)</option>
-                    </select>
+                    <Choice<typeof payMethod>
+                      id="pm"
+                      value={payMethod}
+                      onChange={setPayMethod}
+                      options={[
+                        { value: "transferencia", label: "Transferencia bancaria" },
+                        { value: "efectivo_local", label: "Pago en el local (efectivo / datáfono)" },
+                      ]}
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="pref">Referencia o comprobante (opcional)</Label>

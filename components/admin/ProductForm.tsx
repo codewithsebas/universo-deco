@@ -18,6 +18,7 @@ import {
 import { formatCOP, slugify } from "@/lib/format";
 import type { Color, Spec } from "@/lib/types";
 import { FieldError, Panel, Spinner } from "./ui";
+import { Choice } from "./Choice";
 import { ConfirmAction } from "./ConfirmAction";
 
 export type ProductFormValue = {
@@ -45,7 +46,6 @@ export type ProductFormValue = {
   stock?: number;
 };
 
-const selectCls = "h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm outline-none transition focus:border-gold";
 
 export default function ProductForm({ initial, categories, readOnly }: { initial: ProductFormValue; categories: { id: string; name: string }[]; readOnly: boolean }) {
   const router = useRouter();
@@ -177,18 +177,19 @@ export default function ProductForm({ initial, categories, readOnly }: { initial
       <div className="space-y-6">
         <Panel title="Información">
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">{field("name", "Nombre", { placeholder: "Sofá Arena 3 puestos" })}</div>
+            <div className="sm:col-span-2">{field("name", "Nombre", { placeholder: "Sala Esquinera Perla" })}</div>
             {field("sku", "Referencia (SKU)", { placeholder: "UD-SAL-ARE-3P", className: "uppercase" })}
             <div className="space-y-1.5">
               <Label htmlFor="category_id">Categoría</Label>
-              <select id="category_id" className={selectCls} value={v.category_id} disabled={readOnly} onChange={(e) => set("category_id", e.target.value)} aria-invalid={Boolean(errors.category_id)}>
-                <option value="">Elige una categoría</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <Choice
+                id="category_id"
+                value={v.category_id}
+                disabled={readOnly}
+                invalid={Boolean(errors.category_id)}
+                onChange={(val) => set("category_id", val)}
+                placeholder="Elige una categoría"
+                options={categories.map((c) => ({ value: c.id, label: c.name }))}
+              />
               <FieldError message={errors.category_id} />
             </div>
             <div className="sm:col-span-2">
@@ -220,14 +221,15 @@ export default function ProductForm({ initial, categories, readOnly }: { initial
         >
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple hidden onChange={(e) => upload(e.target.files)} />
           {v.images.length === 0 ? (
-            <button
+            <Button
               type="button"
+              variant="outline"
               disabled={readOnly}
               onClick={() => fileRef.current?.click()}
-              className="press grid w-full place-items-center rounded-2xl border-2 border-dashed border-line py-10 text-sm text-muted hover:border-gold hover:text-gold-dark"
+              className="group/drop h-auto w-full flex-col rounded-2xl border-2 border-dashed py-10 font-normal text-muted shadow-none hover:border-ink/40 hover:bg-cream hover:text-ink"
             >
-              <ImagePlus className="mb-2 size-7" /> Agrega fotos del producto
-            </button>
+              <ImagePlus className="size-7! transition-transform duration-300 group-hover/drop:-translate-y-0.5 group-hover/drop:scale-110" /> Agrega fotos del producto
+            </Button>
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {v.images.map((src, i) => (
@@ -237,10 +239,10 @@ export default function ProductForm({ initial, categories, readOnly }: { initial
                   {!readOnly && (
                     <div className="absolute inset-x-2 bottom-2 flex justify-between opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
                       <div className="flex gap-1">
-                        <button type="button" onClick={() => moveImage(i, -1)} className="press grid size-7 place-items-center rounded-full bg-paper/95" aria-label="Mover antes"><ArrowUp className="size-3.5 -rotate-90" /></button>
-                        <button type="button" onClick={() => moveImage(i, 1)} className="press grid size-7 place-items-center rounded-full bg-paper/95" aria-label="Mover después"><ArrowDown className="size-3.5 -rotate-90" /></button>
+                        <Button type="button" variant="secondary" size="icon-xs" onClick={() => moveImage(i, -1)} className="size-7 bg-paper/95 hover:bg-paper" aria-label="Mover antes"><ArrowUp className="size-3.5 -rotate-90" /></Button>
+                        <Button type="button" variant="secondary" size="icon-xs" onClick={() => moveImage(i, 1)} className="size-7 bg-paper/95 hover:bg-paper" aria-label="Mover después"><ArrowDown className="size-3.5 -rotate-90" /></Button>
                       </div>
-                      <button type="button" onClick={() => set("images", v.images.filter((x) => x !== src))} className="press grid size-7 place-items-center rounded-full bg-paper/95 text-danger" aria-label="Quitar imagen"><Trash2 className="size-3.5" /></button>
+                      <Button type="button" variant="secondary" size="icon-xs" onClick={() => set("images", v.images.filter((x) => x !== src))} className="size-7 bg-paper/95 text-danger hover:bg-paper" aria-label="Quitar imagen"><Trash2 className="size-3.5" /></Button>
                     </div>
                   )}
                 </li>
@@ -295,7 +297,7 @@ export default function ProductForm({ initial, categories, readOnly }: { initial
                 {v.sizes.map((s) => (
                   <span key={s} className="inline-flex items-center gap-1 rounded-full border border-line bg-cream py-1 pl-3 pr-1 text-sm">
                     {s}
-                    {!readOnly && <button type="button" aria-label={`Quitar ${s}`} onClick={() => set("sizes", v.sizes.filter((x) => x !== s))} className="grid size-5 place-items-center rounded-full hover:bg-sand"><X className="size-3" /></button>}
+                    {!readOnly && <Button type="button" variant="ghost" size="icon-xs" aria-label={`Quitar ${s}`} onClick={() => set("sizes", v.sizes.filter((x) => x !== s))} className="size-5"><X className="size-3" /></Button>}
                   </span>
                 ))}
                 {!readOnly && (
@@ -352,12 +354,18 @@ export default function ProductForm({ initial, categories, readOnly }: { initial
             </label>
             <div className="space-y-1.5">
               <Label htmlFor="badge">Etiqueta</Label>
-              <select id="badge" className={selectCls} value={v.badge} disabled={readOnly} onChange={(e) => set("badge", e.target.value as ProductFormValue["badge"])}>
-                <option value="">Sin etiqueta</option>
-                <option>Nuevo</option>
-                <option>Más vendido</option>
-                <option>Oferta</option>
-              </select>
+              <Choice<ProductFormValue["badge"]>
+                id="badge"
+                value={v.badge}
+                disabled={readOnly}
+                onChange={(val) => set("badge", val)}
+                options={[
+                  { value: "", label: "Sin etiqueta" },
+                  { value: "Nuevo", label: "Nuevo" },
+                  { value: "Más vendido", label: "Más vendido" },
+                  { value: "Oferta", label: "Oferta" },
+                ]}
+              />
             </div>
           </div>
         </Panel>

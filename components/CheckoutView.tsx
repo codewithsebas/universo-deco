@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useStickyBar } from "@/hooks/useStickyBar";
 import { formatCOP } from "@/lib/format";
 import { placeOrder } from "@/lib/actions/store";
 import { CITIES, DELIVERY_NOTES, checkoutSchema, fieldErrors } from "@/lib/validation";
@@ -13,9 +14,13 @@ import { findLine, SummarySkeleton } from "./CartView";
 import Steps from "./Steps";
 import { METHOD_LOGOS, PaymentLogoRow } from "./PaymentLogos";
 import { ArrowIcon, ShieldIcon, StoreIcon, TruckIcon } from "./Icons";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
+// Ajustes de marca sobre los campos de shadcn (Input, Select, Textarea).
 const input =
-  "w-full rounded-xl border border-line bg-paper px-4 py-3 text-sm outline-none transition focus:border-gold aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger/5";
+  "min-h-12 rounded-xl border-line bg-paper px-4 py-3 text-sm shadow-none aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger/5";
 
 type Note = (typeof DELIVERY_NOTES)[number];
 
@@ -43,6 +48,7 @@ export default function CheckoutView({ methods, store }: { methods: CheckoutPaym
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const [submitting, start] = useTransition();
+  const { ref: summaryRef, show: showBar } = useStickyBar();
 
   const available = methods.filter((m) => m.code !== "efectivo_local" || delivery === "local");
   const selected = available.find((m) => m.code === pay) ?? available[0];
@@ -105,16 +111,16 @@ export default function CheckoutView({ methods, store }: { methods: CheckoutPaym
 
   return (
     <form
-      className="mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-14"
+      className="mx-auto max-w-7xl px-5 py-6 sm:py-10 lg:px-8 lg:py-14"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
         submit();
       }}
     >
-      <div className="flex flex-wrap items-end justify-between gap-6 rounded-3xl bg-sand px-6 py-8 sm:px-10">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-sand px-5 py-6 sm:gap-6 sm:px-10 sm:py-8">
         <div>
-          <h1 className="font-serif text-4xl sm:text-5xl">Finalizar compra</h1>
+          <h1 className="font-serif text-[34px] leading-tight sm:text-5xl">Finalizar compra</h1>
           <p className="mt-1 flex items-center gap-2 text-sm text-muted">
             <ShieldIcon className="size-4 text-gold" /> Pago seguro y encriptado
           </p>
@@ -122,29 +128,29 @@ export default function CheckoutView({ methods, store }: { methods: CheckoutPaym
         <Steps current={2} />
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
-        <div className="space-y-5">
-          <section className="rounded-2xl border border-line bg-paper p-6">
-            <h2 className="font-serif text-2xl">Tus datos</h2>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <div className="space-y-4 sm:space-y-5">
+          <section className="rounded-2xl border border-line bg-paper p-5 sm:p-6">
+            <h2 className="font-serif text-[22px] sm:text-2xl">Tus datos</h2>
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field error={errors["customer.name"]}>
-                <input name="customer.name" aria-label="Nombre completo" aria-invalid={Boolean(errors["customer.name"])} placeholder="Nombre completo" className={input} autoComplete="name" value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} />
+                <Input name="customer.name" aria-label="Nombre completo" aria-invalid={Boolean(errors["customer.name"])} placeholder="Nombre completo" className={input} autoComplete="name" value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} />
               </Field>
               <Field error={errors["customer.phone"]}>
-                <input name="customer.phone" aria-label="Celular" aria-invalid={Boolean(errors["customer.phone"])} placeholder="Celular" inputMode="tel" className={input} autoComplete="tel" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />
+                <Input name="customer.phone" aria-label="Celular" aria-invalid={Boolean(errors["customer.phone"])} placeholder="Celular" inputMode="tel" className={input} autoComplete="tel" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />
               </Field>
               <Field error={errors["customer.email"]}>
-                <input name="customer.email" aria-label="Correo electrónico" aria-invalid={Boolean(errors["customer.email"])} type="email" placeholder="Correo electrónico" className={input} autoComplete="email" value={customer.email} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} />
+                <Input name="customer.email" aria-label="Correo electrónico" aria-invalid={Boolean(errors["customer.email"])} type="email" placeholder="Correo electrónico" className={input} autoComplete="email" value={customer.email} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} />
               </Field>
               <Field error={errors["customer.document_id"]}>
-                <input name="customer.document_id" aria-label="Cédula o NIT (opcional)" placeholder="Cédula o NIT (opcional)" className={input} value={customer.document_id} onChange={(e) => setCustomer({ ...customer, document_id: e.target.value })} />
+                <Input name="customer.document_id" aria-label="Cédula o NIT (opcional)" placeholder="Cédula o NIT (opcional)" className={input} value={customer.document_id} onChange={(e) => setCustomer({ ...customer, document_id: e.target.value })} />
               </Field>
             </div>
           </section>
 
-          <section className="rounded-2xl border border-line bg-paper p-6">
-            <h2 className="font-serif text-2xl">¿Cómo quieres recibirlo?</h2>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Método de entrega">
+          <section className="rounded-2xl border border-line bg-paper p-5 sm:p-6">
+            <h2 className="font-serif text-[22px] sm:text-2xl">¿Cómo quieres recibirlo?</h2>
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Método de entrega">
               {(
                 [
                   {
@@ -174,24 +180,28 @@ export default function CheckoutView({ methods, store }: { methods: CheckoutPaym
             </div>
 
             {delivery === "envio" ? (
-              <div key="envio" className="animate-fade-in mt-5 grid gap-3 sm:grid-cols-2">
+              <div key="envio" className="animate-fade-in mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field error={errors["shipping.city"]}>
-                  <select name="shipping.city" aria-label="Ciudad" aria-invalid={Boolean(errors["shipping.city"])} value={shipping.city} onChange={(e) => setShipping({ ...shipping, city: e.target.value })} className={input}>
-                    <option value="" disabled>
-                      Ciudad
-                    </option>
-                    {CITIES.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
+                  <Select value={shipping.city || undefined} onValueChange={(v) => setShipping({ ...shipping, city: v })}>
+                    <SelectTrigger name="shipping.city" aria-label="Ciudad" aria-invalid={Boolean(errors["shipping.city"])} className={`${input} h-auto! w-full`}>
+                      <SelectValue placeholder="Ciudad" />
+                    </SelectTrigger>
+                    <SelectContent position="popper" className="max-h-72 rounded-xl">
+                      {CITIES.map((c) => (
+                        <SelectItem key={c} value={c} className="rounded-lg py-2">
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </Field>
-                <input aria-label="Barrio" placeholder="Barrio" className={input} value={shipping.neighborhood} onChange={(e) => setShipping({ ...shipping, neighborhood: e.target.value })} />
+                <Input aria-label="Barrio" placeholder="Barrio" className={input} value={shipping.neighborhood} onChange={(e) => setShipping({ ...shipping, neighborhood: e.target.value })} />
                 <div className="sm:col-span-2">
                   <Field error={errors["shipping.address"]}>
-                    <input name="shipping.address" aria-label="Dirección" aria-invalid={Boolean(errors["shipping.address"])} placeholder="Dirección" className={input} autoComplete="street-address" value={shipping.address} onChange={(e) => setShipping({ ...shipping, address: e.target.value })} />
+                    <Input name="shipping.address" aria-label="Dirección" aria-invalid={Boolean(errors["shipping.address"])} placeholder="Dirección" className={input} autoComplete="street-address" value={shipping.address} onChange={(e) => setShipping({ ...shipping, address: e.target.value })} />
                   </Field>
                 </div>
-                <input aria-label="Apartamento, torre, casa" placeholder="Apartamento, torre, casa (opcional)" className={`${input} sm:col-span-2`} value={shipping.address2} onChange={(e) => setShipping({ ...shipping, address2: e.target.value })} />
+                <Input aria-label="Apartamento, torre, casa" placeholder="Apartamento, torre, casa (opcional)" className={`${input} sm:col-span-2`} value={shipping.address2} onChange={(e) => setShipping({ ...shipping, address2: e.target.value })} />
                 <div className="sm:col-span-2">
                   <div className="mb-2 text-sm text-muted">Indicaciones para la entrega</div>
                   <div className="flex flex-wrap gap-2">
@@ -201,7 +211,7 @@ export default function CheckoutView({ methods, store }: { methods: CheckoutPaym
                         key={n}
                         aria-pressed={notesPicked.includes(n)}
                         onClick={() => setNotesPicked((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]))}
-                        className={`press rounded-full border px-3.5 py-1.5 text-xs ${notesPicked.includes(n) ? "border-ink bg-ink text-white" : "border-line bg-cream hover:border-ink/30"}`}
+                        className={`press inline-flex h-10 items-center rounded-full border px-3.5 text-xs ${notesPicked.includes(n) ? "border-ink bg-ink text-white" : "border-line bg-cream hover:border-ink/30"}`}
                       >
                         {n}
                       </button>
@@ -216,7 +226,7 @@ export default function CheckoutView({ methods, store }: { methods: CheckoutPaym
                 <div className="mt-2 text-xs text-muted">Te avisamos por WhatsApp cuando tu pedido esté listo.</div>
               </div>
             )}
-            <textarea
+            <Textarea
               aria-label="Notas del pedido"
               placeholder="Notas para el pedido (opcional)"
               rows={2}
@@ -227,14 +237,14 @@ export default function CheckoutView({ methods, store }: { methods: CheckoutPaym
             />
           </section>
 
-          <section className="rounded-2xl border border-line bg-paper p-6">
-            <h2 className="font-serif text-2xl">Medio de pago</h2>
+          <section className="rounded-2xl border border-line bg-paper p-5 sm:p-6">
+            <h2 className="font-serif text-[22px] sm:text-2xl">Medio de pago</h2>
             {available.length === 0 ? (
               <p className="mt-4 rounded-xl bg-danger/5 p-4 text-sm text-danger">
                 No hay medios de pago disponibles para esta forma de entrega. {delivery === "envio" ? "Prueba recogiendo en el local o " : ""}escríbenos por WhatsApp.
               </p>
             ) : (
-              <div className="mt-5 grid gap-3" role="radiogroup" aria-label="Medio de pago">
+              <div className="mt-5 grid grid-cols-1 gap-3" role="radiogroup" aria-label="Medio de pago">
                 {available.map((m) => {
                   const active = selected?.code === m.code;
                   return (
@@ -271,8 +281,8 @@ export default function CheckoutView({ methods, store }: { methods: CheckoutPaym
           </section>
         </div>
 
-        <aside className="h-fit rounded-3xl border border-line bg-blush p-6 lg:sticky lg:top-28">
-          <h2 className="font-serif text-2xl">Tu pedido</h2>
+        <aside ref={summaryRef} className="h-fit rounded-3xl border border-line bg-blush p-5 sm:p-6 lg:sticky lg:top-28">
+          <h2 className="font-serif text-[22px] sm:text-2xl">Tu pedido</h2>
           <ul className="mt-5 space-y-4 border-t border-line pt-5">
             {lines.map((l) => {
               const q = quote ? findLine(quote.lines, l.productId, l.color, l.size) : undefined;
@@ -342,6 +352,22 @@ export default function CheckoutView({ methods, store }: { methods: CheckoutPaym
             <ShieldIcon className="size-4 text-gold" /> Tus datos viajan encriptados
           </p>
         </aside>
+      </div>
+
+      {/* Total y botón de pago fijos abajo en móvil/tablet mientras el resumen no se ve */}
+      <div
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-20px_rgba(0,0,0,.35)] backdrop-blur transition-transform duration-300 lg:hidden ${showBar ? "translate-y-0" : "pointer-events-none translate-y-full"}`}
+        aria-hidden={!showBar}
+      >
+        <div className="mx-auto flex max-w-3xl items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="text-xs text-muted">Total a pagar</div>
+            <div className="text-lg font-semibold tabular-nums">{quote ? formatCOP(quote.total) : "—"}</div>
+          </div>
+          <button type="submit" tabIndex={showBar ? 0 : -1} disabled={!canPay} className="press h-12 shrink-0 rounded-full bg-gold px-6 text-sm font-medium text-white hover:bg-gold-dark disabled:opacity-60">
+            {submitting ? "Procesando…" : selected?.code === "wompi" ? "Pagar" : "Confirmar"}
+          </button>
+        </div>
       </div>
     </form>
   );

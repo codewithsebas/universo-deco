@@ -14,7 +14,7 @@ export default function BestSellers({ products }: { products: Product[] }) {
   return (
     <>
       <div className="flex items-end justify-between gap-4">
-        <h2 className="font-serif text-4xl sm:text-5xl">
+        <h2 className="font-serif text-[34px] leading-tight sm:text-5xl">
           Los más <span className="font-brand text-gold">vendidos</span>
         </h2>
         <Link href="/tienda" className="hidden items-center gap-1 text-sm text-ink/80 transition-colors hover:text-gold sm:inline-flex">
@@ -28,7 +28,7 @@ export default function BestSellers({ products }: { products: Product[] }) {
             role="tab"
             aria-selected={cat === c.slug}
             onClick={() => setCat(c.slug)}
-            className={`press shrink-0 rounded-full border px-4 py-1.5 text-sm ${
+            className={`press inline-flex h-10 shrink-0 items-center gap-1 rounded-full border px-4 text-sm ${
               cat === c.slug ? "border-ink bg-ink text-white" : "border-line bg-paper text-ink/75 hover:border-ink/40"
             }`}
           >
@@ -36,7 +36,7 @@ export default function BestSellers({ products }: { products: Product[] }) {
           </button>
         ))}
       </div>
-      <div key={cat} className="animate-fade-up mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <div key={cat} className="animate-fade-up mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
         {list.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}

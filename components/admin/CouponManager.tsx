@@ -15,6 +15,7 @@ import { DISCOUNT_TYPE, formatCOP, formatDate } from "@/lib/format";
 import type { CouponRow, DiscountType } from "@/lib/database.types";
 import { ConfirmAction } from "./ConfirmAction";
 import { EmptyState, FieldError, Spinner, StatusBadge } from "./ui";
+import { Choice } from "./Choice";
 
 type Coupon = CouponRow & { categories: { name: string } | null };
 type Form = {
@@ -143,9 +144,7 @@ export default function CouponManager({ coupons, categories, now }: { coupons: C
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="cp-type">Tipo</Label>
-                <select id="cp-type" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value as DiscountType })} className="h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm outline-none focus:border-gold">
-                  {Object.entries(DISCOUNT_TYPE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-                </select>
+                <Choice<DiscountType> id="cp-type" value={form.type} onChange={(type) => setForm({ ...form, type })} options={(Object.entries(DISCOUNT_TYPE) as [DiscountType, string][]).map(([value, label]) => ({ value, label }))} />
               </div>
               {form.type !== "envio_gratis" && (
                 <div className="space-y-1.5">
@@ -164,10 +163,7 @@ export default function CouponManager({ coupons, categories, now }: { coupons: C
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="cp-cat">Aplica a</Label>
-                <select id="cp-cat" value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })} className="h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm outline-none focus:border-gold">
-                  <option value="">Todo el catálogo</option>
-                  {categories.map((c) => <option key={c.id} value={c.id}>Solo {c.name}</option>)}
-                </select>
+                <Choice id="cp-cat" value={form.category_id} onChange={(category_id) => setForm({ ...form, category_id })} options={[{ value: "", label: "Todo el catálogo" }, ...categories.map((c) => ({ value: c.id, label: `Solo ${c.name}` }))]} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="cp-start">Desde</Label>
