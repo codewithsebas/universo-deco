@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Universo Deco · tienda online y panel administrativo
 
-## Getting Started
+Next.js 16 (App Router, Cache Components) + Supabase (Postgres, Auth, Storage) + Tailwind 4 + shadcn/ui.
 
-First, run the development server:
+## Puesta en marcha
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Variables de entorno (`.env.local`, solo servidor)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Uso |
+|---|---|
+| `SUPABASE_URL` | URL del proyecto |
+| `SUPABASE_PUBLISHABLE_KEY` | Sesiones del panel (Supabase Auth) |
+| `SUPABASE_SECRET_KEY` | Acceso del servidor a la base (nunca llega al navegador) |
+| `SUPABASE_JWKS_URL` | Verificación de JWT (la usa `@supabase/ssr`) |
+| `WOMPI_PUBLIC_KEY` | Llave pública de Wompi (`pub_test_…` o `pub_prod_…`) — **pendiente** |
+| `WOMPI_INTEGRITY_SECRET` | Secreto de integridad (`test_integrity_…` / `prod_integrity_…`) — **pendiente** |
+| `WOMPI_EVENTS_SECRET` | Secreto de eventos (`test_events_…` / `prod_events_…`) — **pendiente** |
+| `SITE_URL` | Opcional: dominio público para las URL de retorno de pago |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Sin las tres variables de Wompi el pago en línea no se ofrece en el checkout (no se simula). En Wompi configura la URL de eventos `https://<dominio>/api/webhooks/wompi`.
 
-## Learn More
+### Primer acceso al panel
 
-To learn more about Next.js, take a look at the following resources:
+Entra a `/panel`. Si no existe ningún usuario, `/panel/registro` crea la cuenta del **propietario** (solo funciona una vez). Desde *Usuarios y permisos* se crean los demás.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Arquitectura
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Base de datos**: migraciones en `supabase/migrations/`. RLS activo en todas las tablas **sin políticas**: solo el servidor (clave secreta) lee y escribe. La lógica crítica vive en funciones transaccionales de Postgres:
+  - `place_order` — precios, stock, cupón y envío calculados en la base; bloqueo de filas para evitar sobreventa; descuenta inventario y registra movimientos.
+  - `set_order_status` — flujo de estados; cancelar restituye inventario y el uso del cupón.
+  - `record_payment` — idempotente por referencia; aprueba, rechaza (libera stock) o reembolsa.
+  - `adjust_stock` — entradas, salidas y conteos con historial.
+  - `quote_cart`, `sales_stats`.
+- **Tienda** (`app/(tienda)`): catálogo cacheado con `"use cache"` + `cacheTag("catalog")`, invalidado desde el panel con `updateTag`. El carrito vive en el navegador (solo IDs y cantidades); el servidor recotiza todo.
+- **Panel** (`app/panel/(admin)`): protegido por `proxy.ts` (comprobación optimista) y por `requireStaff`/`authorize` en cada página y Server Action (rol activo en `staff`). Roles: propietario, administrador, ventas, bodega (`lib/permissions.ts`).
+- **Escáner** (`/panel/escaner`): cámara con `BarcodeDetector` nativo o ZXing como respaldo, lectores USB/Bluetooth en modo teclado, entrada manual, entradas/salidas de inventario y asociación de códigos nuevos.
+- **Pagos**: Wompi Web Checkout con firma de integridad, verificación de transacción al volver y webhook firmado (`lib/payments/wompi.ts`). Transferencia (activable al registrar los datos bancarios) y pago en el local.
